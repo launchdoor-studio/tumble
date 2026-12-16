@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { Stamp } from "./FilmEdge";
+import { Eyebrow } from "./Bits";
 
 const LOOKS = [
   { name: "Original", file: "after-dinner-original.jpg", strength: 0 },
@@ -30,7 +30,7 @@ export default function FilmLooks() {
 
   useEffect(() => {
     if (!visible || paused || manual || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const timer = window.setInterval(() => setActive((index) => (index + 1) % LOOKS.length), 3500);
+    const timer = window.setInterval(() => setActive((index) => (index + 1) % LOOKS.length), 3200);
     return () => window.clearInterval(timer);
   }, [visible, paused, manual]);
 
@@ -39,11 +39,13 @@ export default function FilmLooks() {
     setManual(true);
   };
 
+  const look = LOOKS[active];
+
   return (
     <section
       id="looks"
       ref={sectionRef}
-      className="relative z-10 scroll-mt-24 border-y border-cream/10 bg-[#192530]/70 px-5 py-20 sm:px-6 md:py-28"
+      className="relative z-10 scroll-mt-24 px-5 py-14 sm:px-8 md:py-20"
       onPointerEnter={() => setPaused(true)}
       onPointerLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
@@ -51,11 +53,10 @@ export default function FilmLooks() {
         if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false);
       }}
     >
-      <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[1.2fr_0.8fr] lg:gap-20">
-        <div className="relative">
-          <div className="absolute -inset-8 bg-[radial-gradient(circle_at_40%_50%,rgba(223,171,104,0.16),transparent_65%)]" aria-hidden="true" />
-          <figure className="relative overflow-hidden rounded-[1.4rem] border border-cream/12 bg-black shadow-[0_35px_80px_-35px_rgba(0,0,0,0.9)]">
-            <div className="relative aspect-[4/3]">
+      <div className="mx-auto max-w-7xl overflow-hidden rounded-[2.25rem] bg-ink text-paper">
+        <div className="grid items-center gap-12 p-6 sm:p-10 lg:grid-cols-[1.25fr_0.75fr] lg:gap-16 lg:p-14">
+          <figure className="relative">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-[1.25rem] bg-black">
               <Image
                 src="/editorial/after-dinner-original.jpg"
                 alt="Three friends finishing dinner together."
@@ -63,11 +64,11 @@ export default function FilmLooks() {
                 sizes="(min-width: 1024px) 60vw, 100vw"
                 className="object-cover"
               />
-              {LOOKS[active].strength > 0 && (
-                <div className="absolute inset-0" style={{ opacity: LOOKS[active].strength }}>
+              {look.strength > 0 && (
+                <div className="absolute inset-0" style={{ opacity: look.strength }}>
                   <Image
-                    key={LOOKS[active].file}
-                    src={`/editorial/${LOOKS[active].file}`}
+                    key={look.file}
+                    src={`/editorial/${look.file}`}
                     alt=""
                     aria-hidden="true"
                     fill
@@ -76,45 +77,47 @@ export default function FilmLooks() {
                   />
                 </div>
               )}
-            </div>
-            <figcaption className="flex items-center justify-between gap-4 border-t border-white/10 bg-black/55 px-4 py-3 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-white/70 sm:px-5">
-              <span>Same moment · film character preview</span>
-              <span className="text-gold">{LOOKS[active].name}</span>
-            </figcaption>
-          </figure>
-        </div>
-
-        <div>
-          <Stamp frame="21">Four rolls</Stamp>
-          <h2 className="mt-5 max-w-xl font-display text-4xl font-semibold leading-[1.06] tracking-[-0.015em] text-cream sm:text-5xl lg:text-6xl">
-            Not a filter.
-            <span className="block font-medium italic text-gold">A film stock.</span>
-          </h2>
-          <p className="mt-6 max-w-lg text-lg leading-relaxed text-cream/72">
-            Pick the character at develop time. Natural skin, softer contrast, subtle
-            grain, and restrained colour keep the moment in front of the effect.
-          </p>
-
-          <div className="mt-8 grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label="Preview a film stock">
-            {LOOKS.map((look, index) => (
-              <button
-                key={look.name}
-                type="button"
-                onClick={() => choose(index)}
-                aria-pressed={active === index}
-                className={`rounded-xl border px-3 py-3 text-left font-mono text-[10px] font-bold uppercase tracking-[0.1em] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold ${
-                  active === index
-                    ? "border-gold bg-gold text-ink"
-                    : "border-cream/12 bg-cream/[0.04] text-cream/65 hover:border-cream/35 hover:text-cream"
-                }`}
-              >
+              <span className="absolute top-4 left-4 rounded-full bg-black/45 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-white/90 backdrop-blur-md">
                 {look.name}
-              </button>
-            ))}
+              </span>
+            </div>
+            <figcaption className="sr-only">The same photo previewed in the {look.name} film look.</figcaption>
+          </figure>
+
+          <div>
+            <Eyebrow tone="sun">21 film looks</Eyebrow>
+            <h2 className="mt-5 font-display text-[clamp(2.6rem,5vw,4.2rem)] leading-[0.98] tracking-[-0.02em]">
+              One photo.
+              <br />
+              <span className="italic text-sun">Every kind of film.</span>
+            </h2>
+            <p className="mt-6 max-w-md text-[17px] leading-relaxed text-paper/65">
+              Faded instant colour, direct-flash nights, darkroom black and white,
+              sun-washed light leaks. Preview every look on your own photo, then set
+              how strong it should be.
+            </p>
+
+            <div className="mt-8 flex flex-wrap gap-2" role="group" aria-label="Preview a film look">
+              {LOOKS.map((item, index) => (
+                <button
+                  key={item.name}
+                  type="button"
+                  onClick={() => choose(index)}
+                  aria-pressed={active === index}
+                  className={`rounded-full px-4 py-2 text-[14px] font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sun ${
+                    active === index
+                      ? "bg-paper text-ink"
+                      : "bg-white/8 text-paper/70 hover:bg-white/15 hover:text-paper"
+                  }`}
+                >
+                  {item.name}
+                </button>
+              ))}
+            </div>
+            <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.16em] text-paper/40">
+              Core · Ninety-Six · Darkroom · Long Summer
+            </p>
           </div>
-          <p className="mt-5 font-mono text-[10px] uppercase tracking-[0.14em] text-cream/42">
-            The Roll · Ninety-Six · Darkroom · Long Summer
-          </p>
         </div>
       </div>
     </section>

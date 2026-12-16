@@ -56,12 +56,12 @@ export default function WaitlistForm() {
   if (status === "success") {
     return (
       <div
-        className="animate-fade-up w-full rounded-2xl border border-cream/25 bg-cream/10 px-6 py-5 text-center backdrop-blur-sm"
+        className="animate-fade-up w-full rounded-2xl border border-ink/25 bg-ink/10 px-6 py-5 text-center backdrop-blur-sm"
         role="status"
         aria-live="polite"
       >
-        <p className="font-display text-xl text-cream">You&rsquo;re on the list.</p>
-        <p className="mt-1 text-sm text-cream/70">
+        <p className="font-display text-xl text-ink">You&rsquo;re on the list.</p>
+        <p className="mt-1 text-sm text-ink/70">
           We&rsquo;ll email you occasional Tumble notes and app updates.
         </p>
       </div>
@@ -70,7 +70,7 @@ export default function WaitlistForm() {
 
   return (
     <form id="waitlist" onSubmit={handleSubmit} noValidate className="w-full">
-      <label htmlFor="email" className="mb-3 block text-sm font-medium text-cream/85">
+      <label htmlFor="email" className="mb-3 block text-sm font-medium text-ink/85">
         Get occasional Tumble notes and app updates.
       </label>
 
@@ -88,7 +88,7 @@ export default function WaitlistForm() {
         />
       </div>
 
-      <div className="flex flex-col gap-2 rounded-[1.65rem] border border-cream/15 bg-cream/[0.08] p-1.5 shadow-[0_22px_60px_-32px_rgba(0,0,0,0.95)] backdrop-blur-md sm:flex-row sm:rounded-full">
+      <div className="flex flex-col gap-2 rounded-[1.65rem] border border-ink/15 bg-ink/[0.08] p-1.5 shadow-[0_22px_60px_-32px_rgba(0,0,0,0.95)] backdrop-blur-md sm:flex-row sm:rounded-full">
         <input
           id="email"
           name="email"
@@ -103,12 +103,12 @@ export default function WaitlistForm() {
           }}
           aria-invalid={status === "error"}
           aria-describedby="waitlist-status"
-          className="w-full flex-1 rounded-full border border-cream/20 bg-cream/95 px-5 py-3.5 text-base text-ink shadow-inner outline-none transition placeholder:text-ink/40 focus:border-amber focus:ring-2 focus:ring-amber/55"
+          className="w-full flex-1 rounded-full border border-ink/20 bg-ink/95 px-5 py-3.5 text-base text-ink shadow-inner outline-none transition placeholder:text-ink/40 focus:border-post focus:ring-2 focus:ring-post/55"
         />
         <button
           type="submit"
           disabled={status === "submitting"}
-          className="min-w-[10.5rem] shrink-0 rounded-full bg-amber px-6 py-3.5 text-center text-base font-semibold text-ink shadow-[0_14px_32px_-18px_rgba(223,171,104,0.9)] transition-colors hover:bg-cream focus:outline-none focus:ring-2 focus:ring-cream/80 focus:ring-offset-2 focus:ring-offset-blue-deep disabled:cursor-wait disabled:opacity-80"
+          className="min-w-[10.5rem] shrink-0 rounded-full bg-post px-6 py-3.5 text-center text-base font-semibold text-white shadow-[0_14px_32px_-18px_rgba(198,61,47,0.9)] transition-colors hover:bg-card focus:outline-none focus:ring-2 focus:ring-ink/80 focus:ring-offset-2 focus:ring-offset-paper disabled:cursor-wait disabled:opacity-80"
         >
           {status === "submitting" ? "Joining…" : "Get updates"}
         </button>
@@ -118,7 +118,7 @@ export default function WaitlistForm() {
         id="waitlist-status"
         aria-live="polite"
         className={`mt-3 min-h-[1.25rem] text-sm ${
-          status === "error" ? "text-amber" : "text-cream/60"
+          status === "error" ? "text-post" : "text-ink/60"
         }`}
       >
         {status === "error"

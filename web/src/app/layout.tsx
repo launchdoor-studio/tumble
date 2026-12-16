@@ -1,32 +1,29 @@
 import type { Metadata, Viewport } from "next";
-import { Besley, Caveat, Courier_Prime, Libre_Franklin } from "next/font/google";
+import { Caveat, DM_Mono, Hanken_Grotesk, Instrument_Serif } from "next/font/google";
 import { APP_STORE_URL } from "@/lib/app-store";
 import "./globals.css";
 
-// Display — a Clarendon revival. The face of old postcards, photo-studio
-// signage and print-shop ephemera: warm, sturdy, and nothing like the
-// grotesques every AI landing page ships with.
-const besley = Besley({
+// Display: Instrument Serif. A high-contrast editorial serif with a soft,
+// slightly old-fashioned italic, like the lettering on a vintage postcard.
+const display = Instrument_Serif({
   subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
+  weight: "400",
   style: ["normal", "italic"],
   variable: "--font-display",
   display: "swap",
 });
 
-// Body — Franklin Gothic, the American print grotesque of photo-lab envelopes
-// and newspaper captions. Clarendon's natural partner.
-const franklin = Libre_Franklin({
+// Body and UI: Hanken Grotesk. Friendly and clear at small sizes.
+const sans = Hanken_Grotesk({
   subsets: ["latin"],
   variable: "--font-sans",
   display: "swap",
 });
 
-// Utility — the typed label on a print sleeve: frame counters, date stamps,
-// edge printing, prices.
-const courier = Courier_Prime({
+// Postmarks, dates and labels.
+const mono = DM_Mono({
   subsets: ["latin"],
-  weight: ["400", "700"],
+  weight: ["400", "500"],
   variable: "--font-mono",
   display: "swap",
 });
@@ -34,16 +31,16 @@ const courier = Courier_Prime({
 // The same handwriting the app writes postcard notes in. Used sparingly.
 const caveat = Caveat({
   subsets: ["latin"],
-  weight: ["400", "500"],
+  weight: ["400", "500", "600"],
   variable: "--font-script",
   display: "swap",
 });
 
 const SITE_URL = "https://gettumbleapp.com";
 const DESCRIPTION =
-  "Tumble is a private film camera and Studio for iPhone and Android. Capture or import, choose from 21 film looks, crop or frame, and save on-device. Free to start, one-time unlock, no subscription.";
+  "Tumble turns the photos you already love into film prints and postcards on your iPhone. 21 vintage film looks, four postcard finishes and handwritten notes, processed on your device. Free to start, pay once, no subscription.";
 
-const TITLE = "Tumble · A film camera for iPhone";
+const TITLE = "Tumble · Vintage film looks and postcards for iPhone";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -109,7 +106,7 @@ const jsonLd = {
   name: "Tumble",
   applicationCategory: "PhotoApplication",
   operatingSystem: "iOS",
-  softwareVersion: "1.2.0",
+  softwareVersion: "3.1.2",
   description: DESCRIPTION,
   url: SITE_URL,
   downloadUrl: APP_STORE_URL,
@@ -126,8 +123,8 @@ const jsonLd = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#2e4052",
-  colorScheme: "dark",
+  themeColor: "#f6f1e7",
+  colorScheme: "light",
 };
 
 export default function RootLayout({
@@ -136,7 +133,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${besley.variable} ${franklin.variable} ${courier.variable} ${caveat.variable}`}
+      className={`${display.variable} ${sans.variable} ${mono.variable} ${caveat.variable}`}
     >
       <body>
         <script

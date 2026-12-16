@@ -1,9 +1,10 @@
 import Hero from "@/components/Hero";
 import SiteHeader from "@/components/SiteHeader";
 import FilmLooks from "@/components/FilmLooks";
-import ProductJourney from "@/components/ProductJourney";
 import PostcardFrames from "@/components/PostcardFrames";
+import Features from "@/components/Features";
 import Pricing from "@/components/Pricing";
+import DownloadCta from "@/components/DownloadCta";
 import Footer from "@/components/Footer";
 
 export default function Home() {
@@ -12,9 +13,10 @@ export default function Home() {
       <SiteHeader />
       <Hero />
       <FilmLooks />
-      <ProductJourney />
       <PostcardFrames />
+      <Features />
       <Pricing />
+      <DownloadCta />
       <Footer />
     </main>
   );

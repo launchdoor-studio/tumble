@@ -1,40 +1,28 @@
 import BrandMark from "./BrandMark";
-import { Sprockets } from "./FilmEdge";
 
 export default function Footer() {
   return (
-    <footer className="relative z-10 px-6 pb-12 pt-6">
-      <div className="mx-auto max-w-6xl">
-        <Sprockets className="opacity-60" />
-
-        <div className="mt-8 flex flex-col items-center justify-between gap-5 sm:flex-row">
+    <footer className="relative z-10 border-t border-ink/10 px-5 pt-12 pb-10 sm:px-8">
+      <div className="mx-auto max-w-7xl">
+        <div className="flex flex-col items-center justify-between gap-6 sm:flex-row">
           <div className="flex items-center gap-3">
-            <BrandMark size={28} />
-            <span className="font-display text-lg font-semibold text-cream">Tumble</span>
-            <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-cream/45">
-              Film for iPhone &amp; Android
-            </span>
+            <BrandMark size={30} />
+            <span className="font-display text-[26px] leading-none text-ink">Tumble</span>
+            <span className="font-script text-xl text-muted">film postcards for iPhone</span>
           </div>
 
-          <nav className="flex items-center gap-6 text-sm text-cream/60">
-            <a href="/updates" className="transition hover:text-cream">
-              Updates
-            </a>
-            <a href="/privacy" className="transition hover:text-cream">
-              Privacy
-            </a>
-            <a href="/terms" className="transition hover:text-cream">
-              Terms
-            </a>
-            <a href="/support" className="transition hover:text-cream">
-              Support
-            </a>
+          <nav className="flex flex-wrap items-center justify-center gap-x-7 gap-y-2 text-[15px] text-muted">
+            <a href="/updates" className="transition hover:text-ink">Updates</a>
+            <a href="/support" className="transition hover:text-ink">Support</a>
+            <a href="/privacy" className="transition hover:text-ink">Privacy</a>
+            <a href="/terms" className="transition hover:text-ink">Terms</a>
           </nav>
         </div>
 
-        <p className="mt-6 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-cream/35 sm:text-left">
-          &copy; {new Date().getFullYear()} Tumble · Shoot, shape, save.
-        </p>
+        <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-ink/8 pt-6 font-mono text-[11px] uppercase tracking-[0.14em] text-ink/40 sm:flex-row">
+          <span>&copy; {new Date().getFullYear()} Tumble</span>
+          <span>Made on paper, sent by phone</span>
+        </div>
       </div>
     </footer>
   );

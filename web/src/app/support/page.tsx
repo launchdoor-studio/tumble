@@ -14,35 +14,35 @@ export const metadata: Metadata = {
 export default function SupportPage() {
   return (
     <main className={`${styles.wrap} max-w-3xl`}>
-      <Link href="/" className="text-sm text-amber hover:underline">
+      <Link href="/" className="text-sm text-post hover:underline">
         &larr; Back to Tumble
       </Link>
 
       <section className="mt-8 grid gap-10 md:grid-cols-[1.1fr_0.9fr] md:items-center">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-amber">
+          <p className="text-xs font-semibold uppercase tracking-widest text-post">
             Support
           </p>
-          <h1 className="mt-3 font-display text-5xl font-semibold leading-tight text-cream">
+          <h1 className="mt-3 font-display text-5xl leading-tight text-ink">
             Need a hand with Tumble?
           </h1>
-          <p className="mt-5 leading-relaxed text-cream/80">
+          <p className="mt-5 leading-relaxed text-ink/80">
             For account linking, purchase restores, privacy requests, beta
             feedback, or bug reports, email support and we will help from there.
           </p>
 
           <a
             href={`mailto:${SUPPORT_EMAIL}`}
-            className="group mt-8 flex max-w-sm items-center gap-4 rounded-2xl border border-cream/15 bg-cream/[0.06] p-2 pr-5 shadow-[0_18px_50px_-36px_rgba(0,0,0,0.9)] backdrop-blur-md transition hover:border-amber/40 hover:bg-cream/[0.1]"
+            className="group mt-8 flex max-w-sm items-center gap-4 rounded-2xl border border-ink/15 bg-ink/[0.06] p-2 pr-5 shadow-[0_18px_50px_-36px_rgba(0,0,0,0.9)] backdrop-blur-md transition hover:border-post/40 hover:bg-ink/[0.1]"
           >
-            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-amber text-ink shadow-[0_10px_24px_-14px_rgba(223,171,104,0.95)] transition group-hover:bg-cream">
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-post text-white shadow-[0_10px_24px_-14px_rgba(198,61,47,0.95)] transition group-hover:bg-card">
               <MailIcon />
             </span>
             <span className="min-w-0 text-left">
-              <span className="block text-[10px] font-semibold uppercase tracking-widest text-cream/55">
+              <span className="block text-[10px] font-semibold uppercase tracking-widest text-ink/55">
                 Email support
               </span>
-              <span className="mt-0.5 block truncate font-medium text-cream transition group-hover:text-amber">
+              <span className="mt-0.5 block truncate font-medium text-ink transition group-hover:text-post">
                 {SUPPORT_EMAIL}
               </span>
             </span>
@@ -50,22 +50,22 @@ export default function SupportPage() {
         </div>
 
         <div className="relative mx-auto aspect-[4/5] w-full max-w-64">
-          <div className="absolute inset-x-8 top-3 h-56 rotate-[-9deg] rounded-sm bg-cream/20" />
-          <div className="absolute inset-x-4 top-8 h-64 rotate-[7deg] rounded-sm bg-cream/25" />
-          <div className="absolute inset-x-0 top-0 rounded-sm bg-cream p-3 pb-12 text-ink shadow-2xl shadow-ink/35">
-            <div className="aspect-square overflow-hidden rounded-[2px] bg-blue-deep">
-              <div className="h-full w-full bg-[linear-gradient(145deg,rgba(223,171,104,0.88),rgba(46,64,82,0.88)),radial-gradient(circle_at_35%_30%,rgba(246,239,226,0.95),rgba(246,239,226,0)_18%)]" />
+          <div className="absolute inset-x-8 top-3 h-56 rotate-[-9deg] rounded-sm bg-paper-deep shadow-md" />
+          <div className="absolute inset-x-4 top-8 h-64 rotate-[7deg] rounded-sm bg-stock shadow-md" />
+          <div className="absolute inset-x-0 top-0 rounded-sm bg-card p-3 pb-12 text-ink shadow-2xl shadow-ink/35">
+            <div className="aspect-square overflow-hidden rounded-[2px] bg-air">
+              <div className="h-full w-full bg-[linear-gradient(145deg,rgba(198,61,47,0.88),rgba(38,73,138,0.88)),radial-gradient(circle_at_35%_30%,rgba(246,239,226,0.95),rgba(246,239,226,0)_18%)]" />
             </div>
-            <p className="mt-4 text-center font-display text-xl font-semibold">
+            <p className="mt-4 text-center font-display text-xl">
               Help is developing
             </p>
           </div>
         </div>
       </section>
 
-      <section className="mt-14 grid gap-5 text-cream/80 sm:grid-cols-2">
-        <article className="border-t border-cream/15 pt-5">
-          <h2 className="font-display text-2xl font-semibold text-cream">
+      <section className="mt-14 grid gap-5 text-ink/80 sm:grid-cols-2">
+        <article className="border-t border-ink/15 pt-5">
+          <h2 className="font-display text-2xl text-ink">
             App questions
           </h2>
           <p className="mt-3 leading-relaxed">
@@ -73,8 +73,8 @@ export default function SupportPage() {
             the iOS and Android releases.
           </p>
         </article>
-        <article className="border-t border-cream/15 pt-5">
-          <h2 className="font-display text-2xl font-semibold text-cream">
+        <article className="border-t border-ink/15 pt-5">
+          <h2 className="font-display text-2xl text-ink">
             Press and feedback
           </h2>
           <p className="mt-3 leading-relaxed">

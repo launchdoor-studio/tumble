@@ -11,15 +11,15 @@ export const metadata: Metadata = {
 export default function TermsPage() {
   return (
     <main className={styles.wrap}>
-      <Link href="/" className="text-sm text-amber hover:underline">
+      <Link href="/" className="text-sm text-post hover:underline">
         &larr; Back to Tumble
       </Link>
-      <h1 className="mt-6 font-display text-4xl font-semibold text-cream">Terms</h1>
-      <p className="mt-2 text-sm text-cream/50">Last updated September 5, 2026.</p>
+      <h1 className="mt-6 font-display text-4xl text-ink">Terms</h1>
+      <p className="mt-2 text-sm text-ink/50">Last updated September 5, 2026.</p>
 
-      <div className="mt-8 space-y-8 leading-relaxed text-cream/80">
+      <div className="mt-8 space-y-8 leading-relaxed text-ink/80">
         <section>
-          <h2 className="font-display text-2xl font-semibold text-cream">
+          <h2 className="font-display text-2xl text-ink">
             Website and launch list
           </h2>
           <p className="mt-3">
@@ -31,7 +31,7 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2 className="font-display text-2xl font-semibold text-cream">
+          <h2 className="font-display text-2xl text-ink">
             App availability
           </h2>
           <p className="mt-3">
@@ -42,7 +42,7 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2 className="font-display text-2xl font-semibold text-cream">
+          <h2 className="font-display text-2xl text-ink">
             Purchases
           </h2>
           <p className="mt-3">
@@ -60,12 +60,12 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2 className="font-display text-2xl font-semibold text-cream">
+          <h2 className="font-display text-2xl text-ink">
             Support
           </h2>
           <p className="mt-3">
             Questions?{" "}
-            <a href="mailto:aftaab@aftaab.dev" className="text-amber hover:underline">
+            <a href="mailto:aftaab@aftaab.dev" className="text-post hover:underline">
               aftaab@aftaab.dev
             </a>
             .

@@ -38,10 +38,10 @@ export default function Releases() {
       <div className="grid gap-12 md:grid-cols-[0.85fr_1.15fr] md:gap-16">
         <div>
           <Stamp>Shipping log</Stamp>
-          <h2 className="mt-4 font-display text-3xl font-semibold leading-tight text-cream sm:text-4xl">
+          <h2 className="mt-4 font-display text-3xl leading-tight text-ink sm:text-4xl">
             On the App Store since July, now developing across platforms.
           </h2>
-          <p className="mt-4 leading-relaxed text-cream/75">
+          <p className="mt-4 leading-relaxed text-ink/75">
             Tumble is evolving into one native film camera and Studio for iPhone
             and Android, while every photo continues to be processed locally.
           </p>
@@ -50,7 +50,7 @@ export default function Releases() {
             href={APP_STORE_URL}
             target="_blank"
             rel="noreferrer"
-            className="mt-7 inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.14em] text-gold transition hover:text-cream"
+            className="mt-7 inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.14em] text-post transition hover:text-ink"
           >
             Download on the App Store
             <span aria-hidden>&rarr;</span>
@@ -60,7 +60,7 @@ export default function Releases() {
             {PROMISES.map((p) => (
               <span
                 key={p}
-                className="rounded-full border border-cream/15 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-cream/60"
+                className="rounded-full border border-ink/15 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-ink/60"
               >
                 {p}
               </span>
@@ -69,26 +69,26 @@ export default function Releases() {
         </div>
 
         {/* Timeline */}
-        <ol className="relative border-l border-cream/12 pl-7">
+        <ol className="relative border-l border-ink/12 pl-7">
           {ENTRIES.map((e) => (
             <li key={e.tag} className="relative pb-8 last:pb-0">
               <span
                 aria-hidden
-                className={`absolute -left-[calc(1.75rem+1px)] top-1.5 h-2.5 w-2.5 -translate-x-1/2 rounded-full ring-4 ring-[#243342] ${
-                  e.upcoming ? "bg-gold" : "bg-cream/35"
+                className={`absolute -left-[calc(1.75rem+1px)] top-1.5 h-2.5 w-2.5 -translate-x-1/2 rounded-full ring-4 ring-paper ${
+                  e.upcoming ? "bg-post" : "bg-ink/35"
                 }`}
               />
               <div className="flex items-center gap-3">
                 <span
                   className={`font-mono text-[11px] font-bold uppercase tracking-[0.14em] ${
-                    e.upcoming ? "text-gold" : "text-cream/50"
+                    e.upcoming ? "text-post" : "text-ink/50"
                   }`}
                 >
                   {e.tag}
                 </span>
-                <h3 className="font-display text-xl font-semibold text-cream">{e.title}</h3>
+                <h3 className="font-display text-xl text-ink">{e.title}</h3>
               </div>
-              <p className="mt-2 max-w-lg text-[15px] leading-relaxed text-cream/70">{e.body}</p>
+              <p className="mt-2 max-w-lg text-[15px] leading-relaxed text-ink/70">{e.body}</p>
             </li>
           ))}
         </ol>

@@ -19,10 +19,10 @@ export default function NotFound() {
         <header className="flex items-center justify-between gap-4 pt-8">
           <Link
             href="/"
-            className="inline-flex shrink-0 items-center gap-2.5 font-display text-lg font-semibold text-cream transition hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-blue"
+            className="inline-flex shrink-0 items-center gap-2.5 font-display text-lg text-ink transition hover:text-post focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-post focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
           >
             <BrandMark size={30} />
-            <span>Tumble<span className="text-gold">.</span></span>
+            <span>Tumble<span className="text-post">.</span></span>
           </Link>
           <div className="hidden sm:block">
             <Stamp frame="404">Void</Stamp>
@@ -34,12 +34,12 @@ export default function NotFound() {
             <BlankPrint />
           </div>
 
-          <h1 className="mt-8 w-full max-w-[18rem] font-display text-[1.95rem] font-semibold leading-[1.06] tracking-[-0.015em] text-cream sm:max-w-md sm:text-[clamp(2.4rem,5vw,3.6rem)]">
+          <h1 className="mt-8 w-full max-w-[18rem] font-display text-[1.95rem] leading-[1.06] tracking-[-0.015em] text-ink sm:max-w-md sm:text-[clamp(2.4rem,5vw,3.6rem)]">
             This one never
             <br />
             came out.
           </h1>
-          <p className="mt-5 w-full max-w-[18rem] text-[15px] leading-relaxed text-cream/75 sm:max-w-md sm:text-lg">
+          <p className="mt-5 w-full max-w-[18rem] text-[15px] leading-relaxed text-ink/75 sm:max-w-md sm:text-lg">
             That address isn&rsquo;t on this roll.
             <br className="sm:hidden" /> Go back to Tumble, or get the camera
             for iPhone.
@@ -48,7 +48,7 @@ export default function NotFound() {
           <div className="mt-8 flex w-full max-w-[18rem] flex-col items-stretch gap-3 sm:mt-9 sm:max-w-md sm:flex-row sm:items-center sm:justify-center">
           <Link
             href="/"
-            className="inline-flex items-center justify-center rounded-full bg-gold px-6 py-3 text-[15px] font-semibold text-ink shadow-[0_16px_38px_-16px_rgba(223,171,104,0.85)] ring-1 ring-inset ring-cream/30 transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_22px_46px_-16px_rgba(223,171,104,0.95)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-blue"
+            className="inline-flex items-center justify-center rounded-full bg-post px-6 py-3 text-[15px] font-semibold text-white shadow-[0_16px_38px_-16px_rgba(198,61,47,0.85)] ring-1 ring-inset ring-ink/30 transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_22px_46px_-16px_rgba(198,61,47,0.95)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-post focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
           >
             Back to Tumble
           </Link>
@@ -56,17 +56,17 @@ export default function NotFound() {
             href={APP_STORE_URL}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center justify-center rounded-full border border-cream/20 px-6 py-3 text-[15px] font-semibold text-cream transition hover:border-cream/45 hover:bg-cream/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-blue"
+            className="inline-flex items-center justify-center rounded-full border border-ink/20 px-6 py-3 text-[15px] font-semibold text-ink transition hover:border-ink/45 hover:bg-ink/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-post focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
           >
             Get the app
           </a>
         </div>
 
-        <p className="mt-8 font-mono text-[11px] uppercase tracking-[0.16em] text-cream/45">
+        <p className="mt-8 font-mono text-[11px] uppercase tracking-[0.16em] text-ink/45">
           Questions?{" "}
           <Link
             href="/support"
-            className="text-gold transition hover:text-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-blue"
+            className="text-post transition hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-post focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
           >
             Support
           </Link>
@@ -75,7 +75,7 @@ export default function NotFound() {
 
       <footer className="pb-10">
         <Sprockets className="opacity-50" />
-        <p className="mt-5 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-cream/35">
+        <p className="mt-5 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-ink/35">
           &copy; {new Date().getFullYear()} Tumble · 21 film looks
         </p>
       </footer>

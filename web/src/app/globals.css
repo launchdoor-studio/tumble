@@ -1,31 +1,37 @@
 @import "tailwindcss";
 
 /* ---- Brand tokens ------------------------------------------------------- */
+/* "Airmail": warm writing-paper background, near-black ink, and the red and
+   blue of an airmail envelope. The postcard is the product, so the site is
+   dressed like stationery rather than a dark camera UI. */
 @theme {
-  --font-display: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display), ui-serif, Georgia, serif;
   --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
-  /* Courier Prime — the typed sleeve label: frame counters, date stamps, edge printing. */
+  /* DM Mono: postmarks, dates, labels. */
   --font-mono: var(--font-mono), ui-monospace, "SFMono-Regular", monospace;
-  /* Caveat — the same handwriting the app writes postcard notes in. */
+  /* Caveat: the same handwriting the app writes postcard notes in. */
   --font-script: var(--font-script), ui-rounded, cursive;
 
-  /* Graincore - slate-blue base (#2E4052) with a warm gold glow (#DFAB68).
-     Texture comes from film grain, not blur. Calm darker centre for readability. */
-  --color-blue: #2e4052;
-  --color-blue-deep: #223140;
-  --color-blue-lift: #3a5164;
+  --color-paper: #f6f1e7;
+  --color-paper-deep: #ede4d3;
+  --color-card: #fffcf6;
+  --color-stock: #f4ecda; /* the cream print stock the app renders */
+  --color-ink: #1d1b18;
+  --color-muted: #6b645a;
+  --color-post: #c63d2f; /* postbox red */
+  --color-post-deep: #a5301f;
+  --color-air: #26498a; /* airmail blue */
+  --color-sun: #e8b04a; /* the app's gold, used sparingly */
 
-  --color-cream: #f6efe2;
-  --color-cream-dim: #e9dcc4;
-  --color-ink: #1e2a34;
-  --color-amber: #dfab68;
-  --color-gold: #dfab68;
-  --color-charcoal-deep: #202d39;
+  /* Legacy names kept so older pages still resolve. */
+  --color-cream: #f6f1e7;
+  --color-gold: #c63d2f;
+  --color-amber: #c63d2f;
 }
 
 /* ---- Base --------------------------------------------------------------- */
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 html,
@@ -34,8 +40,6 @@ body {
   margin: 0;
 }
 
-/* Smooth scrolling for anchor/link navigation while preserving normal wheel
-   and trackpad movement through the page. */
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 5rem;
@@ -44,68 +48,53 @@ html {
 body {
   min-height: 100dvh;
   font-family: var(--font-sans);
-  color: var(--color-cream);
-  /* Slate-blue base (#2E4052). A gentle diagonal - not a centred radial - so
-     there's no symmetric oval vignette. Contour/movement comes from ::before. */
-  background-color: var(--color-blue);
-  background-image: linear-gradient(
-    158deg,
-    #2b3c4c 0%,
-    #263646 46%,
-    #21303f 100%
-  );
-  background-attachment: fixed;
+  color: var(--color-ink);
+  background-color: var(--color-paper);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
-/* Atmospheric glow built only from the two brand colours: warm gold (#DFAB68)
-   and lifted-blue highlights. Overlapping, off-centre, differently-sized blobs
-   are pushed past the edges so their combined contour reads as irregular and
-   organic - no neat ovals. The centre stays clear so the copy is readable.
-   No blur - the soft falloff plus grain does the texturing. */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background-image:
-    /* gold cluster, lower-left - three offset blobs make a ragged edge */
-    radial-gradient(38% 34% at 2% 86%, rgba(223, 171, 104, 0.5), rgba(223, 171, 104, 0) 70%),
-    radial-gradient(30% 46% at 16% 106%, rgba(223, 171, 104, 0.42), rgba(223, 171, 104, 0) 72%),
-    radial-gradient(26% 24% at 30% 96%, rgba(223, 171, 104, 0.3), rgba(223, 171, 104, 0) 70%),
-    /* gold cluster, upper-right - offset for asymmetry */
-    radial-gradient(44% 30% at 98% 2%, rgba(223, 171, 104, 0.34), rgba(223, 171, 104, 0) 72%),
-    radial-gradient(32% 40% at 80% -8%, rgba(223, 171, 104, 0.26), rgba(223, 171, 104, 0) 72%),
-    /* lifted-blue highlights on the loose corners for gentle edge movement */
-    radial-gradient(48% 42% at 104% 78%, rgba(58, 81, 100, 0.52), rgba(58, 81, 100, 0) 74%),
-    radial-gradient(30% 36% at 90% 40%, rgba(58, 81, 100, 0.32), rgba(58, 81, 100, 0) 74%),
-    radial-gradient(40% 34% at -2% 10%, rgba(58, 81, 100, 0.42), rgba(58, 81, 100, 0) 74%);
-}
-
-/* Film grain - the primary background texture (graincore). Sits below the page
-   content (z-1 vs z-10) so text stays crisp. */
+/* Paper tooth: a faint fibre noise over everything, never over the photos'
+   own colour (multiply on a light ground only darkens slightly). */
 body::after {
   content: "";
   position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: 1;
-  opacity: 0.22;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  z-index: 60;
+  opacity: 0.07;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.25 0 0 0 0 0.18 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 ::selection {
-  background: var(--color-amber);
-  color: var(--color-ink);
+  background: var(--color-post);
+  color: #fff;
+}
+
+/* The airmail edge: alternating red / paper / blue diagonal bars. */
+.airmail {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--color-post) 0 14px,
+    transparent 14px 22px,
+    var(--color-air) 22px 36px,
+    transparent 36px 44px
+  );
+}
+
+/* Perforated stamp edge: a dotted border in the colour of whatever the stamp
+   sits on (set --hole), over the stamp's own background. */
+.stamp-edge {
+  border: 7px dotted var(--hole, var(--color-paper));
+  outline: 1px solid rgba(29, 27, 24, 0.08);
+  outline-offset: -7px;
 }
 
 @keyframes fade-up {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(14px);
   }
   to {
     opacity: 1;
@@ -114,27 +103,9 @@ body::after {
 }
 
 .animate-fade-up {
-  animation: fade-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: fade-up 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Soft “live” pulse for the release banner indicator */
-@keyframes release-pulse {
-  0%,
-  100% {
-    transform: scale(1);
-    opacity: 0.65;
-  }
-  50% {
-    transform: scale(2.1);
-    opacity: 0;
-  }
-}
-
-.release-pulse {
-  animation: release-pulse 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-}
-
-/* Soft crossfade as the hero print swaps film stocks. */
 @keyframes stock-in {
   from {
     opacity: 0;
@@ -150,7 +121,6 @@ body::after {
   animation: stock-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* A blank print landing in the Drawer — used on the 404. */
 @keyframes print-settle {
   from {
     opacity: 0;
@@ -167,12 +137,32 @@ body::after {
   animation: print-settle 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* Prints drift in on load, each from its own angle. */
+@keyframes drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) rotate(var(--r-from, 0deg));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(var(--r, 0deg));
+  }
+}
+
+.animate-drop-in {
+  transform: rotate(var(--r, 0deg));
+  animation: drop-in 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 /* ---- Reduced motion ----------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   .animate-fade-up,
-  .release-pulse,
   .animate-stock-in,
-  .animate-print-settle {
+  .animate-print-settle,
+  .animate-drop-in {
     animation: none !important;
   }
 }

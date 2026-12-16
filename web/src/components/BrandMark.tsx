@@ -9,7 +9,7 @@ export default function BrandMark({ size = 32, className = "" }: { size?: number
       width={size}
       height={size}
       aria-hidden="true"
-      className={`shrink-0 rounded-[22.5%] shadow-[0_6px_16px_-8px_rgba(0,0,0,0.8)] ring-1 ring-cream/15 ${className}`}
+      className={`shrink-0 rounded-[22.5%] shadow-[0_6px_16px_-8px_rgba(0,0,0,0.8)] ring-1 ring-ink/15 ${className}`}
     />
   );
 }

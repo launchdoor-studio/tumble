@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { Stamp } from "./FilmEdge";
+import { Eyebrow, Postmark } from "./Bits";
 
 /**
  * v1.2's headline feature: a developed print can be mounted in one of four
@@ -61,7 +61,7 @@ function ClassicInstant({ src, alt }: FrameProps) {
           <Photo src={src} alt={alt} />
         </div>
         <span className="absolute bottom-[4.6cqw] left-[7.5cqw] max-w-[60cqw] truncate font-script text-[5.2cqw] leading-none text-ink/75">
-          keep this one.
+          top of the pass
         </span>
         <span className="absolute right-[7.5cqw] bottom-[4.5cqw] font-mono text-[2.4cqw] leading-none font-medium text-ink/38">
           18 JUL 26
@@ -86,7 +86,7 @@ function VintagePostcard({ src, alt }: FrameProps) {
         <div className="mt-[2cqw] px-[1cqw] pb-[0.5cqw]">
           <div className="flex min-w-0 items-start justify-between gap-[4cqw]">
             <div className="pt-[1cqw]">
-              <div className="font-display text-[4.2cqw] leading-none font-semibold tracking-[0.8cqw] text-ink/72">
+              <div className="font-display text-[4.6cqw] leading-none tracking-[0.8cqw] text-ink/72">
                 POST CARD
               </div>
               <div className="mt-[1.2cqw] text-[2cqw] leading-none text-ink/42">
@@ -133,7 +133,7 @@ function BorderedFilm({ src, alt }: FrameProps) {
           <Photo src={src} alt={alt} />
           <div className="absolute inset-x-0 bottom-0 flex min-w-0 items-end justify-between gap-[3cqw] bg-linear-to-b from-transparent to-black/35 px-[4cqw] pt-[8cqw] pb-[3cqw]">
             <span className="min-w-0 truncate font-script text-[5cqw] leading-none text-white/92 drop-shadow-[0_0.2cqw_0.6cqw_rgba(0,0,0,0.55)]">
-              after the rain
+              last swim of summer
             </span>
             <span className="font-mono text-[3.6cqw] leading-none font-semibold text-[#f2a65a]/90 drop-shadow-[0_0.1cqw_0.4cqw_rgba(0,0,0,0.4)]">
               18&#183;07&#183;26
@@ -175,21 +175,21 @@ const FRAMES = [
     full: "Classic Instant",
     tagline: "The Tumble print, cream stock and all.",
     layout: "lg:col-span-3 lg:mt-16",
-    render: <ClassicInstant src="/frames/frame-1.jpg" alt="A waterfall saved in the Classic Instant frame." />,
+    render: <ClassicInstant src="/frames/mountain-lookout.jpg" alt="Three friends on the bonnet of a car at a mountain lookout at sunset, saved in the Classic Instant frame." />,
   },
   {
     name: "Vintage",
     full: "Vintage Postcard",
     tagline: "Stamp box, postmark, and room to write.",
     layout: "lg:col-span-3",
-    render: <VintagePostcard src="/frames/frame-2.jpg" alt="Flowers saved in the Vintage Postcard frame." />,
+    render: <VintagePostcard src="/frames/lisbon-rooftops.jpg" alt="A traveller looking out over Lisbon's rooftops and river, saved in the Vintage Postcard frame." />,
   },
   {
     name: "Film",
     full: "Bordered Film",
     tagline: "Full-bleed with a burnt-in date stamp.",
     layout: "lg:col-span-3 lg:mt-16",
-    render: <BorderedFilm src="/frames/frame-3.jpg" alt="Leaves saved in the Bordered Film frame." />,
+    render: <BorderedFilm src="/frames/alpine-lake.jpg" alt="Friends jumping off a dock into an alpine lake, saved in the Bordered Film frame." />,
   },
   {
     name: "Deckled",
@@ -200,46 +200,39 @@ const FRAMES = [
   },
 ];
 
-const PROMISES = ["On device", "Account optional", "No photo cloud", "No subscriptions"];
-
 export default function PostcardFrames() {
   return (
-    <section className="relative z-10 border-y border-cream/10 bg-cream/[0.025] px-5 py-20 sm:px-6 md:py-28">
+    <section id="postcards" className="relative z-10 scroll-mt-24 px-5 py-14 sm:px-8 md:py-20">
       <div className="mx-auto max-w-7xl">
-      <div className="mb-12 max-w-3xl">
-        <Stamp frame="v1.2">Postcard studio</Stamp>
-        <h2 className="mt-5 font-display text-4xl font-semibold leading-[1.06] tracking-[-0.015em] text-cream sm:text-5xl lg:text-6xl">
-          Made to be sent,
-          <span className="block font-medium italic text-gold">not scrolled.</span>
-        </h2>
-        <p className="mt-6 max-w-2xl text-lg leading-relaxed text-cream/72">
-          Pick one of four tactile finishes, add a note in your own hand, and save a postcard that looks kept rather than exported.
-        </p>
-      </div>
-
-      <ul className="grid grid-cols-2 gap-x-5 gap-y-10 sm:gap-x-7 lg:grid-cols-12 lg:gap-7">
-        {FRAMES.map((frame) => (
-          <li key={frame.name} className={`flex min-w-0 flex-col ${frame.layout}`}>
-            <div className="flex min-w-0 flex-1 items-center">{frame.render}</div>
-            <div className="mt-5">
-              <h3 className="font-display text-lg font-semibold text-cream">
-                {frame.full}
-              </h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-cream/68">
-                {frame.tagline}
-              </p>
-            </div>
-          </li>
-        ))}
-      </ul>
-
-      <div className="mt-16 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-cream/12 bg-cream/12 lg:grid-cols-4">
-        {PROMISES.map((promise) => (
-          <div key={promise} className="bg-blue-deep/95 px-4 py-6 text-center font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-cream/70 sm:px-6">
-            {promise}
+        <div className="grid items-end gap-8 lg:grid-cols-[1fr_auto]">
+          <div className="max-w-3xl">
+            <Eyebrow>Postcard studio</Eyebrow>
+            <h2 className="mt-5 font-display text-[clamp(2.8rem,6vw,5rem)] leading-[0.96] tracking-[-0.02em] text-ink">
+              Made to be sent,
+              <span className="block italic text-post">not scrolled past.</span>
+            </h2>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted">
+              Pick one of four paper finishes, write a note in your own words, and
+              save a picture that looks kept rather than exported. Every postcard
+              style is free.
+            </p>
           </div>
-        ))}
-      </div>
+          <Postmark date="FREE" top="ALL STYLES" bottom="INCLUDED" className="hidden w-64 rotate-[-6deg] text-air/80 lg:block" />
+        </div>
+
+        <ul className="mt-14 grid grid-cols-2 gap-x-5 gap-y-12 rounded-[2.25rem] bg-paper-deep p-6 sm:gap-x-8 sm:p-10 lg:grid-cols-4 lg:p-14">
+          {FRAMES.map((frame, i) => (
+            <li key={frame.name} className={`flex min-w-0 flex-col ${i % 2 === 0 ? "lg:mt-10" : ""}`}>
+              <div className={`flex min-w-0 flex-1 items-center transition duration-500 hover:rotate-0 ${["-rotate-2", "rotate-1", "-rotate-1", "rotate-2"][i]}`}>
+                {frame.render}
+              </div>
+              <div className="mt-6">
+                <h3 className="font-display text-2xl leading-tight text-ink">{frame.full}</h3>
+                <p className="mt-1 text-[15px] leading-relaxed text-muted">{frame.tagline}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

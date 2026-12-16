@@ -14,22 +14,22 @@ export const metadata: Metadata = {
 export default function AccountDeletionPage() {
   return (
     <main className={`${styles.wrap} max-w-3xl`}>
-      <Link href="/" className="text-sm text-amber hover:underline">
+      <Link href="/" className="text-sm text-post hover:underline">
         &larr; Back to Tumble
       </Link>
 
-      <h1 className="mt-6 font-display text-4xl font-semibold text-cream">
+      <h1 className="mt-6 font-display text-4xl text-ink">
         Delete your Tumble account
       </h1>
-      <p className="mt-4 leading-relaxed text-cream/80">
+      <p className="mt-4 leading-relaxed text-ink/80">
         Tumble accounts are optional and are used to link eligible film
         purchases across iOS and Android. You can delete your account inside the
         app or ask us to delete it for you.
       </p>
 
-      <div className="mt-10 space-y-9 leading-relaxed text-cream/80">
+      <div className="mt-10 space-y-9 leading-relaxed text-ink/80">
         <section>
-          <h2 className="font-display text-2xl font-semibold text-cream">
+          <h2 className="font-display text-2xl text-ink">
             Delete it in the app
           </h2>
           <ol className="mt-3 list-decimal space-y-2 pl-6">
@@ -44,14 +44,14 @@ export default function AccountDeletionPage() {
         </section>
 
         <section>
-          <h2 className="font-display text-2xl font-semibold text-cream">
+          <h2 className="font-display text-2xl text-ink">
             Request deletion by email
           </h2>
           <p className="mt-3">
             Email{" "}
             <a
               href={`mailto:${SUPPORT_EMAIL}?subject=Tumble%20account%20deletion`}
-              className="text-amber hover:underline"
+              className="text-post hover:underline"
             >
               {SUPPORT_EMAIL}
             </a>{" "}
@@ -62,7 +62,7 @@ export default function AccountDeletionPage() {
         </section>
 
         <section>
-          <h2 className="font-display text-2xl font-semibold text-cream">
+          <h2 className="font-display text-2xl text-ink">
             What is deleted
           </h2>
           <p className="mt-3">
@@ -83,7 +83,7 @@ export default function AccountDeletionPage() {
         </section>
 
         <section>
-          <h2 className="font-display text-2xl font-semibold text-cream">
+          <h2 className="font-display text-2xl text-ink">
             Timing
           </h2>
           <p className="mt-3">

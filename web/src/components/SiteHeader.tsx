@@ -3,18 +3,25 @@ import BrandMark from "./BrandMark";
 
 export default function SiteHeader() {
   return (
-    <header className="sticky top-0 z-50 border-b border-cream/10 bg-blue-deep/85 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-5 sm:px-6">
-        <a href="/#top" className="group inline-flex items-center gap-2.5 font-display text-xl font-semibold text-cream transition hover:text-gold" aria-label="Tumble home">
-          <BrandMark size={34} className="transition group-hover:-rotate-3" />
-          <span>Tumble<span className="text-gold">.</span></span>
+    <header className="sticky top-0 z-50 border-b border-ink/8 bg-paper/80 backdrop-blur-xl">
+      <div className="airmail h-1" aria-hidden />
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-5 sm:px-8">
+        <a href="/#top" className="group inline-flex items-center gap-2.5" aria-label="Tumble home">
+          <BrandMark size={34} className="transition duration-300 group-hover:-rotate-6" />
+          <span className="font-display text-[28px] leading-none tracking-[-0.01em] text-ink">Tumble</span>
         </a>
-        <nav className="hidden items-center gap-8 text-[15px] font-medium text-cream/70 md:flex" aria-label="Primary navigation">
-          <a href="/#looks" className="transition hover:text-cream">Looks</a>
-          <a href="/#how-it-works" className="transition hover:text-cream">How it works</a>
-          <a href="/#pricing" className="transition hover:text-cream">Pricing</a>
+        <nav className="hidden items-center gap-9 text-[15px] font-medium text-ink/70 md:flex" aria-label="Primary navigation">
+          <a href="/#looks" className="transition hover:text-ink">Film looks</a>
+          <a href="/#postcards" className="transition hover:text-ink">Postcards</a>
+          <a href="/#features" className="transition hover:text-ink">Features</a>
+          <a href="/#pricing" className="transition hover:text-ink">Pricing</a>
         </nav>
-        <a href={APP_STORE_URL} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center justify-center rounded-full bg-gold px-4 text-sm font-semibold text-ink shadow-[0_10px_30px_-16px_rgba(223,171,104,0.9)] transition hover:-translate-y-0.5 hover:bg-cream focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold sm:px-5">
+        <a
+          href={APP_STORE_URL}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex h-10 items-center justify-center rounded-full bg-ink px-5 text-sm font-semibold text-paper transition hover:-translate-y-0.5 hover:bg-post focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-post"
+        >
           Download
         </a>
       </div>

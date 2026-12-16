@@ -11,15 +11,15 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <main className={styles.wrap}>
-      <Link href="/" className="text-sm text-amber hover:underline">
+      <Link href="/" className="text-sm text-post hover:underline">
         &larr; Back to Tumble
       </Link>
-      <h1 className="mt-6 font-display text-4xl font-semibold text-cream">Privacy</h1>
-      <p className="mt-2 text-sm text-cream/50">Last updated November 27, 2026.</p>
+      <h1 className="mt-6 font-display text-4xl text-ink">Privacy</h1>
+      <p className="mt-2 text-sm text-ink/50">Last updated November 27, 2026.</p>
 
-      <div className="mt-8 space-y-8 leading-relaxed text-cream/80">
+      <div className="mt-8 space-y-8 leading-relaxed text-ink/80">
         <section>
-          <h2 className="font-display text-2xl font-semibold text-cream">
+          <h2 className="font-display text-2xl text-ink">
             Photos and local storage
           </h2>
           <p className="mt-3">
@@ -44,7 +44,7 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="font-display text-2xl font-semibold text-cream">
+          <h2 className="font-display text-2xl text-ink">
             Optional Tumble account
           </h2>
           <p className="mt-3">
@@ -57,7 +57,7 @@ export default function PrivacyPage() {
             Provider accounts are never merged merely because email addresses
             match. You can link providers, sign out, or request account deletion
             from Settings. You can also follow the steps on our{" "}
-            <Link href="/account-deletion" className="text-amber hover:underline">
+            <Link href="/account-deletion" className="text-post hover:underline">
               account-deletion page
             </Link>
             . Signing out removes account-linked access on that device but does
@@ -66,7 +66,7 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="font-display text-2xl font-semibold text-cream">
+          <h2 className="font-display text-2xl text-ink">
             Camera and photo-library access
           </h2>
           <p className="mt-3">
@@ -82,7 +82,7 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="font-display text-2xl font-semibold text-cream">
+          <h2 className="font-display text-2xl text-ink">
             Optional analytics and diagnostics
           </h2>
           <p className="mt-3">
@@ -121,7 +121,7 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="font-display text-2xl font-semibold text-cream">
+          <h2 className="font-display text-2xl text-ink">
             Purchases
           </h2>
           <p className="mt-3">
@@ -137,7 +137,7 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="font-display text-2xl font-semibold text-cream">
+          <h2 className="font-display text-2xl text-ink">
             Website and waitlist
           </h2>
           <p className="mt-3">
@@ -152,12 +152,12 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="font-display text-2xl font-semibold text-cream">
+          <h2 className="font-display text-2xl text-ink">
             Your choices
           </h2>
           <p className="mt-3">
             Want off the launch list or need a privacy request handled? Email{" "}
-            <a href="mailto:aftaab@aftaab.dev" className="text-amber hover:underline">
+            <a href="mailto:aftaab@aftaab.dev" className="text-post hover:underline">
               aftaab@aftaab.dev
             </a>{" "}
             and we will delete your waitlist address or respond to your request.
