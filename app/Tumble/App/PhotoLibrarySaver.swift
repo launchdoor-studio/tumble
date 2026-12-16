@@ -17,6 +17,12 @@ enum PhotoLibrarySaver {
         await save([data])
     }
 
+    /// Saves several images in order, e.g. a postcard's front then its back.
+    @MainActor
+    static func saveImagesData(_ data: [Data]) async -> PhotoLibrarySaveResult {
+        await save(data)
+    }
+
     @MainActor
     static func saveDeveloped(_ photo: Photo, style: PostcardFrameStyle) async -> PhotoLibrarySaveResult {
         guard photo.isDeveloped, let data = await imageData(for: photo, style: style) else {

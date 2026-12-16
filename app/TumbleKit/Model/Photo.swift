@@ -18,6 +18,8 @@ public final class Photo {
     /// File names within the shared images directory.
     public var rawImageName: String?
     public var developedImageName: String?
+    /// The back of a finished postcard, when it was exported with one.
+    public var backImageName: String?
 
     /// Drawer placement, generated once at capture so the scatter is stable
     /// across launches (never a grid). Percent offsets + rotation in degrees.

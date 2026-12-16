@@ -40,7 +40,10 @@ public enum AnalyticsEvent: Sendable {
     case postcardConfigured(frameStyle: String, hasNote: Bool)
     case premiumExportGated(filmStockID: String, action: String)
     case exportStarted(format: String, action: String, premium: Bool)
-    case exportCompleted(format: String, action: String, frameStyle: String)
+    case exportCompleted(format: String, action: String, frameStyle: String, sides: Int = 1)
+    case postcardSideViewed(side: String)
+    case postcardBackConfigured(stamp: String, paper: String, hasMessage: Bool, hasDrawing: Bool, hasPlace: Bool)
+    case postmarkPlaceLookup(outcome: String)
     case exportFailed(reason: String, format: String, action: String)
     case onboardingStarted
     case onboardingStepCompleted(step: String)
@@ -73,6 +76,9 @@ public enum AnalyticsEvent: Sendable {
         case .premiumExportGated: "premium_export_gated"
         case .exportStarted: "export_started"
         case .exportCompleted: "export_completed"
+        case .postcardSideViewed: "postcard_side_viewed"
+        case .postcardBackConfigured: "postcard_back_configured"
+        case .postmarkPlaceLookup: "postmark_place_lookup"
         case .exportFailed: "export_failed"
         case .onboardingStarted: "onboarding_started"
         case .onboardingStepCompleted: "onboarding_step_completed"
@@ -122,8 +128,14 @@ public enum AnalyticsEvent: Sendable {
             ["film_stock_id": filmStockID, "action": action]
         case .exportStarted(let format, let action, let premium):
             ["format": format, "action": action, "premium": premium]
-        case .exportCompleted(let format, let action, let frameStyle):
-            ["format": format, "action": action, "frame_style": frameStyle]
+        case .exportCompleted(let format, let action, let frameStyle, let sides):
+            ["format": format, "action": action, "frame_style": frameStyle, "sides": sides]
+        case .postcardSideViewed(let side):
+            ["side": side]
+        case .postcardBackConfigured(let stamp, let paper, let hasMessage, let hasDrawing, let hasPlace):
+            ["stamp": stamp, "paper": paper, "has_message": hasMessage, "has_drawing": hasDrawing, "has_place": hasPlace]
+        case .postmarkPlaceLookup(let outcome):
+            ["outcome": outcome]
         case .exportFailed(let reason, let format, let action):
             ["reason": reason, "format": format, "action": action]
         case .onboardingStarted:

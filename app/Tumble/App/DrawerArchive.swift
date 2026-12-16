@@ -13,6 +13,7 @@ enum DrawerArchive {
         recipe: EditRecipe,
         source: Data,
         finished: Data,
+        back: Data? = nil,
         in context: ModelContext
     ) async {
         let id = draft.id
@@ -23,6 +24,12 @@ enum DrawerArchive {
                 photo.rawImageName = try await PhotoStore.writeImageAsync(source, id: id, kind: .raw)
             }
             photo.developedImageName = try await PhotoStore.writeImageAsync(finished, id: id, kind: .developed)
+            if let back {
+                photo.backImageName = try await PhotoStore.writeImageAsync(back, id: id, kind: .back)
+            } else if let old = photo.backImageName {
+                PhotoStore.deleteImage(named: old)
+                photo.backImageName = nil
+            }
         } catch {
             if existing == nil { PhotoStore.deleteImages(for: photo) }
             return

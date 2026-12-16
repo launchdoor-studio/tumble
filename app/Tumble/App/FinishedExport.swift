@@ -41,4 +41,29 @@ enum FinishedExport {
         renderer.scale = 1
         return renderer.uiImage?.jpegData(compressionQuality: 0.92)
     }
+
+    /// The back of a postcard, at exactly the front's export size so the two
+    /// images pair up as a set.
+    @MainActor
+    static func renderBack(
+        recipe: EditRecipe,
+        frame: PostcardFrameStyle,
+        capturedAt: Date
+    ) -> Data? {
+        guard frame != .none else { return nil }
+        let hasNote = !recipe.note.isEmpty
+        let width = frame.exportWidth(hasNote: hasNote)
+        let aspect = frame.renderAspect(hasNote: hasNote)
+        let content = PostcardBackView(
+            back: recipe.back,
+            capturedAt: capturedAt,
+            width: width,
+            aspect: aspect
+        )
+        .frame(width: width, height: width * aspect)
+        .background(Color.white)
+        let renderer = ImageRenderer(content: content)
+        renderer.scale = 1
+        return renderer.uiImage?.jpegData(compressionQuality: 0.92)
+    }
 }

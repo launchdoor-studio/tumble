@@ -79,6 +79,13 @@ struct StudioHomeView: View {
                         if let note = DebugLaunch.value(for: "-demoNote") {
                             draft.recipe.note = note
                         }
+                        if ProcessInfo.processInfo.arguments.contains("-demoBack") {
+                            draft.recipe.back.isIncluded = true
+                            if let text = DebugLaunch.value(for: "-demoBackMessage") { draft.recipe.back.message = PostcardMessage.clamp(text) }
+                            if let place = DebugLaunch.value(for: "-demoPlace") { draft.recipe.back.place = PostcardPlace.clamp(place) }
+                            if let stamp = DebugLaunch.value(for: "-demoStamp") { draft.recipe.back.stampID = stamp }
+                            if let paper = DebugLaunch.value(for: "-demoPaper") { draft.recipe.back.paperID = paper }
+                        }
                         if let degrees = DebugLaunch.value(for: "-demoStraighten").flatMap(Double.init) {
                             draft.recipe.straighten = degrees
                         }

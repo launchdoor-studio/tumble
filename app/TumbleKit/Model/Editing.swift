@@ -209,6 +209,8 @@ public struct EditRecipe: Codable, Equatable, Sendable {
     public var straighten: Double
     public var frameID: String
     public var note: String
+    /// The postcard's back. Only used when the print is a postcard.
+    public var back: PostcardBack
 
     public init(
         stockID: String = FilmStockCatalog.defaultStock.id,
@@ -218,7 +220,8 @@ public struct EditRecipe: Codable, Equatable, Sendable {
         quarterTurns: Int = 0,
         straighten: Double = 0,
         frameID: String = PostcardFrameStyle.none.rawValue,
-        note: String = ""
+        note: String = "",
+        back: PostcardBack = PostcardBack()
     ) {
         self.stockID = stockID
         self.intensity = min(1, max(0, intensity))
@@ -228,6 +231,7 @@ public struct EditRecipe: Codable, Equatable, Sendable {
         self.straighten = CropGeometry.clampStraighten(straighten)
         self.frameID = frameID
         self.note = PostcardNote.clamp(note)
+        self.back = back
     }
 
     /// Drafts saved by earlier versions lack newer keys; every field falls
@@ -242,7 +246,8 @@ public struct EditRecipe: Codable, Equatable, Sendable {
             quarterTurns: try container.decodeIfPresent(Int.self, forKey: .quarterTurns) ?? 0,
             straighten: try container.decodeIfPresent(Double.self, forKey: .straighten) ?? 0,
             frameID: try container.decodeIfPresent(String.self, forKey: .frameID) ?? PostcardFrameStyle.none.rawValue,
-            note: try container.decodeIfPresent(String.self, forKey: .note) ?? ""
+            note: try container.decodeIfPresent(String.self, forKey: .note) ?? "",
+            back: try container.decodeIfPresent(PostcardBack.self, forKey: .back) ?? PostcardBack()
         )
     }
 

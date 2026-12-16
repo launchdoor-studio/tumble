@@ -21,12 +21,19 @@ struct FinishView: View {
     @State private var message: String?
     @State private var showComplete = false
     @State private var showShare = false
-    @State private var shareImage: UIImage?
+    @State private var shareImages: [UIImage] = []
     @State private var shareData: Data?
+    @State private var shareBackData: Data?
+    @State private var side: PostcardSide = .front
+    @State private var flipAngle: Double = 0
+    @State private var showDrawing = false
+    @State private var sourceHasLocation = false
+    @State private var lookingUpPlace = false
     @State private var pendingAction: FinishAction?
     @State private var resumeAfterUnlock = false
     @State private var showSaved = false
     @FocusState private var noteFocused: Bool
+    @FocusState private var backFieldFocused: BackField?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(draft: EditDraft, recipe: Binding<EditRecipe>, onSaved: @escaping () -> Void) {
@@ -36,6 +43,11 @@ struct FinishView: View {
         _format = State(initialValue: recipe.wrappedValue.frameStyle == .none ? .photo : .postcard)
 #if DEBUG
         _showComplete = State(initialValue: ProcessInfo.processInfo.arguments.contains("-completeDemo"))
+        if ProcessInfo.processInfo.arguments.contains("-demoBack") {
+            // Screenshot scaffolding: open on the back with sample content.
+            _side = State(initialValue: .back)
+            _flipAngle = State(initialValue: 180)
+        }
 #endif
     }
 
@@ -44,6 +56,8 @@ struct FinishView: View {
         format == .photo ? .none : (recipe.frameStyle == .none ? .classicInstant : recipe.frameStyle)
     }
     private var formatName: String { format == .photo ? "photo" : "postcard" }
+    /// Whether this export includes the back as a second image.
+    private var exportsBack: Bool { format == .postcard && recipe.back.isIncluded }
 
     var body: some View {
         ZStack {
@@ -69,11 +83,35 @@ struct FinishView: View {
         .task {
             TumbleAnalytics.shared.screen(.finish)
             sourceData = await app.drafts.sourceData(for: draft)
+            if let sourceData {
+                sourceHasLocation = await Task.detached(priority: .utility) {
+                    PostmarkPlaceLookup.hasLocation(in: sourceData)
+                }.value
+            }
             await renderFilmPreview()
         }
-        .onChange(of: recipe) { _, _ in
+        .onChange(of: recipe) { old, new in
             app.drafts.update(recipe)
-            Task { await renderFilmPreview() }
+            // Typing on the card or choosing a stamp must not re-grade the photo.
+            if Self.filmChanged(from: old, to: new) {
+                Task { await renderFilmPreview() }
+            }
+        }
+        .onChange(of: format) { _, newFormat in
+            if newFormat == .photo, side == .back { turn(to: .front) }
+        }
+        .fullScreenCover(isPresented: $showDrawing) {
+            PostcardDrawingSheet(
+                back: recipe.back,
+                capturedAt: draft.capturedAt,
+                aspect: activeFrame.renderAspect(hasNote: !recipe.note.isEmpty),
+                onDone: { data, canvasWidth in
+                    recipe.back.drawing = data
+                    recipe.back.drawingCanvasWidth = data == nil ? 0 : canvasWidth
+                    showDrawing = false
+                },
+                onCancel: { showDrawing = false }
+            )
         }
         .onChange(of: showComplete) { _, shown in
             guard !shown, resumeAfterUnlock, app.purchases.isUnlocked(recipe.stock), let pendingAction else { return }
@@ -102,16 +140,21 @@ struct FinishView: View {
         .animation(.easeOut(duration: 0.2), value: showComplete)
         .animation(Motion.fade, value: showSaved)
         .sheet(isPresented: $showShare) {
-            if let shareImage {
-                FinishActivityView(items: [shareImage]) { completed, error in
+            if !shareImages.isEmpty {
+                FinishActivityView(items: shareImages) { completed, error in
                     if completed {
                         TumbleAnalytics.shared.capture(.exportCompleted(
                             format: formatName,
                             action: FinishAction.share.rawValue,
-                            frameStyle: activeFrame.rawValue
+                            frameStyle: activeFrame.rawValue,
+                            sides: shareImages.count
                         ))
+                        captureBackConfiguration()
                         ReviewPrompter.shared.recordSuccessfulExport()
-                        if let shareData { Task { await keepInDrawer(shareData) } }
+                        if let shareData {
+                            let back = shareBackData
+                            Task { await keepInDrawer(shareData, back: back) }
+                        }
                     } else {
                         TumbleAnalytics.shared.capture(.exportFailed(
                             reason: error == nil ? "cancelled" : "share",
@@ -143,22 +186,15 @@ struct FinishView: View {
                         // Frame styles draw soft shadows outside their measured
                         // bounds. Reserve that visual overflow as well as a true
                         // 16-point clearance so no paper edge can be clipped.
+                        // The turn-over button below the card takes its share too.
                         let width = activeFrame.previewWidth(
-                            inside: proxy.size,
+                            inside: CGSize(width: proxy.size.width, height: max(1, proxy.size.height - 52)),
                             hasNote: hasNote
                         )
-                        PostcardFrameView(
-                            style: activeFrame,
-                            image: filmPreview,
-                            note: hasNote ? recipe.note : nil,
-                            capturedAt: draft.capturedAt,
-                            seed: draft.id.stableSeed,
-                            width: width
-                        )
-                        .frame(width: width, height: width * aspect)
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel("\(activeFrame.displayName) postcard preview")
-                        .accessibilityIdentifier("Postcard style preview")
+                        VStack(spacing: 12) {
+                            flippingCard(width: width, aspect: aspect, hasNote: hasNote)
+                            turnOverButton
+                        }
                         .transition(.opacity)
                     }
                 } else {
@@ -185,13 +221,16 @@ struct FinishView: View {
             }
             .padding(.horizontal, 16)
 
-            if format == .postcard {
+            if format == .postcard, side == .front {
                 VStack(spacing: 10) {
                     framePicker
                     noteField
                         .padding(.horizontal, 16)
                 }
                 .transition(.move(edge: .bottom).combined(with: .opacity))
+            } else if format == .postcard {
+                backEditor
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
             }
 
             actionBar
@@ -336,7 +375,7 @@ struct FinishView: View {
             Image(systemName: "checkmark.circle.fill")
                 .font(.system(size: 44, weight: .regular))
                 .foregroundStyle(Palette.amber)
-            Text("Saved to Photos")
+            Text(exportsBack ? "Both sides saved to Photos" : "Saved to Photos")
                 .font(Typography.headline)
                 .foregroundStyle(Palette.textPrimary)
         }
@@ -367,6 +406,16 @@ struct FinishView: View {
             return
         }
 
+        var backData: Data?
+        if exportsBack {
+            backData = FinishedExport.renderBack(recipe: recipe, frame: activeFrame, capturedAt: draft.capturedAt)
+            guard backData != nil else {
+                TumbleAnalytics.shared.capture(.exportFailed(reason: "render_back", format: formatName, action: action.rawValue))
+                message = "The back of the postcard could not be rendered. Your draft is still safe."
+                return
+            }
+        }
+
         switch action {
         case .share:
             guard let image = UIImage(data: data) else {
@@ -374,11 +423,12 @@ struct FinishView: View {
                 message = "The finished image could not be prepared."
                 return
             }
-            shareImage = image
+            shareImages = [image] + [backData.flatMap(UIImage.init(data:))].compactMap { $0 }
             shareData = data
+            shareBackData = backData
             showShare = true
         case .save:
-            let result = await PhotoLibrarySaver.saveImageData(data)
+            let result = await PhotoLibrarySaver.saveImagesData([data] + [backData].compactMap { $0 })
             guard case .saved = result else {
                 let reason = result == .denied ? "photos_permission" : "photos_write"
                 TumbleAnalytics.shared.capture(.exportFailed(reason: reason, format: formatName, action: action.rawValue))
@@ -387,12 +437,18 @@ struct FinishView: View {
                     : "The finished image could not be saved. Your draft is still safe."
                 return
             }
-            TumbleAnalytics.shared.capture(.exportCompleted(format: formatName, action: action.rawValue, frameStyle: activeFrame.rawValue))
+            TumbleAnalytics.shared.capture(.exportCompleted(
+                format: formatName,
+                action: action.rawValue,
+                frameStyle: activeFrame.rawValue,
+                sides: backData == nil ? 1 : 2
+            ))
             if format == .postcard {
                 TumbleAnalytics.shared.capture(.postcardConfigured(frameStyle: activeFrame.rawValue, hasNote: !recipe.note.isEmpty))
+                captureBackConfiguration()
             }
             ReviewPrompter.shared.recordSuccessfulExport()
-            await keepInDrawer(data)
+            await keepInDrawer(data, back: backData)
             Haptics.success()
             showSaved = true
             try? await Task.sleep(for: .milliseconds(reduceMotion ? 600 : 900))
@@ -402,14 +458,284 @@ struct FinishView: View {
     }
 
     /// Files what was just exported in the Drawer, as the format it went out in.
-    private func keepInDrawer(_ finished: Data) async {
+    private func keepInDrawer(_ finished: Data, back: Data? = nil) async {
         var source = sourceData
         if source == nil { source = await app.drafts.sourceData(for: draft) }
         guard let source else { return }
         var kept = recipe
         kept.frameID = activeFrame.rawValue
         if format == .photo { kept.note = "" }
-        await DrawerArchive.keep(draft: draft, recipe: kept, source: source, finished: finished, in: context)
+        await DrawerArchive.keep(draft: draft, recipe: kept, source: source, finished: finished, back: back, in: context)
+    }
+
+    // MARK: Postcard back
+
+    /// The card, front or back. It turns on its vertical axis; past 90° the
+    /// back shows, counter-rotated so its writing reads the right way round.
+    private func flippingCard(width: CGFloat, aspect: CGFloat, hasNote: Bool) -> some View {
+        let showingBack = flipAngle.truncatingRemainder(dividingBy: 360) >= 90
+        return ZStack {
+            if showingBack {
+                PostcardBackView(
+                    back: recipe.back,
+                    capturedAt: draft.capturedAt,
+                    width: width,
+                    aspect: aspect,
+                    showsMessagePlaceholder: true
+                )
+                .shadow(color: .black.opacity(0.45), radius: width * 0.05, x: 0, y: width * 0.04)
+                .rotation3DEffect(.degrees(180), axis: (x: 0, y: 1, z: 0))
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Back of the postcard")
+                .accessibilityValue(recipe.back.message)
+            } else if let filmPreview {
+                PostcardFrameView(
+                    style: activeFrame,
+                    image: filmPreview,
+                    note: hasNote ? recipe.note : nil,
+                    capturedAt: draft.capturedAt,
+                    seed: draft.id.stableSeed,
+                    width: width
+                )
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("\(activeFrame.displayName) postcard preview")
+                .accessibilityIdentifier("Postcard style preview")
+            }
+        }
+        .frame(width: width, height: width * aspect)
+        .rotation3DEffect(.degrees(reduceMotion ? 0 : flipAngle), axis: (x: 0, y: 1, z: 0), perspective: 0.45)
+        .contentShape(Rectangle())
+        .onTapGesture { turn(to: side == .front ? .back : .front) }
+        .accessibilityAddTraits(.isButton)
+        .accessibilityHint("Turns the postcard over")
+    }
+
+    private var turnOverButton: some View {
+        Button {
+            turn(to: side == .front ? .back : .front)
+        } label: {
+            Label(side == .front ? "Write on the back" : "See the front", systemImage: "arrow.trianglehead.2.clockwise.rotate.90")
+                .font(Typography.captionEmphasized)
+                .foregroundStyle(Palette.textPrimary)
+                .padding(.horizontal, 14)
+                .frame(height: 36)
+                .background(Palette.surfaceRaised, in: Capsule())
+                .overlay(Capsule().stroke(Palette.hairline))
+                .frame(minHeight: EditorChromeMetrics.minimumHitTarget)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(PressableButtonStyle())
+        .accessibilityIdentifier("Turn postcard over")
+    }
+
+    private func turn(to newSide: PostcardSide) {
+        guard newSide != side else { return }
+        noteFocused = false
+        backFieldFocused = nil
+        Haptics.soft()
+        if newSide == .back, !recipe.back.isIncluded {
+            recipe.back.isIncluded = true
+        }
+        TumbleAnalytics.shared.capture(.postcardSideViewed(side: newSide.rawValue))
+        if reduceMotion {
+            withAnimation(Motion.fade) {
+                side = newSide
+                flipAngle = newSide == .back ? 180 : 0
+            }
+        } else {
+            withAnimation(.spring(response: 0.55, dampingFraction: 0.82)) {
+                side = newSide
+                flipAngle = newSide == .back ? 180 : 0
+            }
+        }
+    }
+
+    private var backEditor: some View {
+        VStack(spacing: 10) {
+            messageField
+                .padding(.horizontal, 16)
+            placeRow
+                .padding(.horizontal, 16)
+            // While typing, the keyboard needs the room; the card stays visible.
+            if backFieldFocused == nil {
+                backStyleRow
+                backToggle
+            }
+        }
+        .animation(Motion.fade, value: backFieldFocused == nil)
+    }
+
+    private var backToggle: some View {
+            Toggle(isOn: Binding(
+                get: { recipe.back.isIncluded },
+                set: { recipe.back.isIncluded = $0 }
+            )) {
+                Text("Save the back too")
+                    .font(Typography.body)
+                    .foregroundStyle(Palette.textSecondary)
+            }
+            .tint(Palette.amber)
+            .padding(.horizontal, 16)
+            .accessibilityHint("Saves and shares the back as a second image")
+    }
+
+    private var messageField: some View {
+        TextField("Write on the back", text: Binding(
+            get: { recipe.back.message },
+            set: { newValue in
+                // Return finishes writing, like the caption on the front. The
+                // message still wraps onto several lines on the card.
+                if newValue.contains("\n") {
+                    recipe.back.message = PostcardMessage.clamp(newValue.replacingOccurrences(of: "\n", with: ""))
+                    backFieldFocused = nil
+                } else {
+                    recipe.back.message = PostcardMessage.clamp(newValue)
+                }
+            }
+        ), axis: .vertical)
+        .lineLimit(1...3)
+        .submitLabel(.done)
+        .font(Typography.script(20))
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .foregroundStyle(Palette.ink)
+        .focused($backFieldFocused, equals: .message)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .frame(minHeight: EditorChromeMetrics.minimumHitTarget)
+        .background(Palette.printStock, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .accessibilityLabel("Message on the back")
+    }
+
+    private var placeRow: some View {
+        HStack(spacing: 8) {
+            HStack(spacing: 6) {
+                Image(systemName: "mappin.and.ellipse")
+                    .foregroundStyle(Palette.textTertiary)
+                TextField("Place on the postmark", text: Binding(
+                    get: { recipe.back.place },
+                    set: { recipe.back.place = PostcardPlace.clamp($0) }
+                ))
+                .font(Typography.body)
+                .foregroundStyle(Palette.textPrimary)
+                .focused($backFieldFocused, equals: .place)
+                .submitLabel(.done)
+                .onSubmit { backFieldFocused = nil }
+                .accessibilityLabel("Place on the postmark")
+            }
+            .padding(.horizontal, 12)
+            .frame(height: EditorChromeMetrics.minimumHitTarget)
+            .background(Palette.surfaceRaised, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+
+            if sourceHasLocation {
+                Button {
+                    Task { await usePhotoLocation() }
+                } label: {
+                    HStack(spacing: 5) {
+                        if lookingUpPlace {
+                            ProgressView().controlSize(.small).tint(Palette.ink)
+                        } else {
+                            Image(systemName: "location.fill").font(.system(size: 12, weight: .semibold))
+                        }
+                        Text("Photo location")
+                    }
+                    .font(Typography.captionEmphasized)
+                    .foregroundStyle(Palette.ink)
+                    .padding(.horizontal, 12)
+                    .frame(height: EditorChromeMetrics.minimumHitTarget)
+                    .background(Palette.cream, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                }
+                .buttonStyle(PressableButtonStyle())
+                .disabled(lookingUpPlace)
+                .accessibilityLabel("Use the photo's location")
+                .accessibilityHint("Looks up the town where the photo was taken. Sends only its coordinates to Apple.")
+            }
+        }
+    }
+
+    private var backStyleRow: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                Button {
+                    backFieldFocused = nil
+                    showDrawing = true
+                } label: {
+                    Label(recipe.back.hasDrawing ? "Edit drawing" : "Draw", systemImage: "scribble.variable")
+                        .font(Typography.captionEmphasized)
+                        .foregroundStyle(Palette.ink)
+                        .padding(.horizontal, 13)
+                        .frame(height: EditorChromeMetrics.chipVisualHeight)
+                        .background(Palette.amber, in: Capsule())
+                        .frame(minHeight: EditorChromeMetrics.minimumHitTarget)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(PressableButtonStyle())
+
+                divider
+                ForEach(PostcardStamp.allCases) { stamp in
+                    Chip(title: stamp.displayName, selected: recipe.back.stamp == stamp) {
+                        Haptics.selection()
+                        recipe.back.stampID = stamp.rawValue
+                    }
+                    .accessibilityLabel("\(stamp.displayName) stamp")
+                }
+                divider
+                ForEach(PostcardPaper.allCases) { paper in
+                    Chip(title: paper.displayName, selected: recipe.back.paper == paper) {
+                        Haptics.selection()
+                        recipe.back.paperID = paper.rawValue
+                    }
+                    .accessibilityLabel("\(paper.displayName) paper")
+                }
+            }
+            .padding(.horizontal, 16)
+        }
+    }
+
+    private var divider: some View {
+        Rectangle().fill(Palette.hairline).frame(width: 1, height: 22)
+    }
+
+    private func usePhotoLocation() async {
+        guard let sourceData, !lookingUpPlace else { return }
+        lookingUpPlace = true
+        defer { lookingUpPlace = false }
+        let outcome = await PostmarkPlaceLookup.place(for: sourceData)
+        switch outcome {
+        case .found(let place):
+            Haptics.selection()
+            recipe.back.place = place
+            TumbleAnalytics.shared.capture(.postmarkPlaceLookup(outcome: "found"))
+        case .noLocation:
+            sourceHasLocation = false
+            TumbleAnalytics.shared.capture(.postmarkPlaceLookup(outcome: "no_location"))
+        case .failed:
+            message = "Couldn't find a place name for this photo. You can type one instead."
+            TumbleAnalytics.shared.capture(.postmarkPlaceLookup(outcome: "failed"))
+        }
+    }
+
+    private func captureBackConfiguration() {
+        guard exportsBack else { return }
+        let back = recipe.back
+        TumbleAnalytics.shared.capture(.postcardBackConfigured(
+            stamp: back.stamp.rawValue,
+            paper: back.paper.rawValue,
+            hasMessage: !back.message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+            hasDrawing: back.hasDrawing,
+            hasPlace: !back.place.isEmpty
+        ))
+    }
+
+    /// True when a change affects the graded photo, not just the card around it.
+    static func filmChanged(from old: EditRecipe, to new: EditRecipe) -> Bool {
+        func filmOnly(_ recipe: EditRecipe) -> EditRecipe {
+            var copy = recipe
+            copy.frameID = PostcardFrameStyle.none.rawValue
+            copy.note = ""
+            copy.back = PostcardBack()
+            return copy
+        }
+        return filmOnly(old) != filmOnly(new)
     }
 
     private func renderFilmPreview() async {
@@ -453,6 +779,16 @@ private enum FinishFormat: String {
 
     var title: String { rawValue.capitalized }
     var icon: String { self == .photo ? "photo" : "rectangle.portrait.on.rectangle.portrait" }
+}
+
+private enum PostcardSide: String {
+    case front
+    case back
+}
+
+private enum BackField: Hashable {
+    case message
+    case place
 }
 
 private enum FinishAction: String, Equatable {

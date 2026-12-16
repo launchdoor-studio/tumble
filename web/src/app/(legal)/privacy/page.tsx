@@ -15,7 +15,7 @@ export default function PrivacyPage() {
         &larr; Back to Tumble
       </Link>
       <h1 className="mt-6 font-display text-4xl text-ink">Privacy</h1>
-      <p className="mt-2 text-sm text-ink/50">Last updated November 27, 2026.</p>
+      <p className="mt-2 text-sm text-ink/50">Last updated December 16, 2026.</p>
 
       <div className="mt-8 space-y-8 leading-relaxed text-ink/80">
         <section>
@@ -40,6 +40,16 @@ export default function PrivacyPage() {
             metadata. Images saved to the system photo library may sync through
             your own iCloud Photos, Google Photos, or other device settings;
             those services are controlled by you and are not Tumble cloud sync.
+          </p>
+          <p className="mt-3">
+            The message, drawing, stamp, and postmark on the back of a postcard
+            stay on your device until you save or share them. If you tap
+            &ldquo;Photo location&rdquo;, Tumble reads the coordinates saved in
+            that photo and sends only those coordinates to Apple&rsquo;s
+            geocoding service to find the town name for the postmark. The photo
+            is never sent, Tumble does not ask for your device&rsquo;s location,
+            and nothing is looked up unless you tap. You can type a place
+            instead.
           </p>
         </section>
 
@@ -108,7 +118,7 @@ export default function PrivacyPage() {
           </p>
           <p className="mt-3">
             Tumble never includes photo pixels, filenames, private draft IDs,
-            crop contents, handwritten notes, or photo-library metadata in
+            crop contents, handwritten notes, drawings, place names, or photo-library metadata in
             analytics events. Replay masks images and text; camera and Studio
             content is excluded or paused wherever masking cannot be verified.
           </p>

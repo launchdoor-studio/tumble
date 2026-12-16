@@ -56,16 +56,20 @@ public enum PhotoStore {
     public static func deleteImages(for photo: Photo) {
         deleteImage(named: photo.rawImageName)
         deleteImage(named: photo.developedImageName)
+        deleteImage(named: photo.backImageName)
     }
 
     public enum ImageKind: Sendable {
         case raw
         case developed
+        /// The back of a finished postcard.
+        case back
 
         var suffix: String {
             switch self {
             case .raw: "raw"
             case .developed: "dev"
+            case .back: "back"
             }
         }
     }
