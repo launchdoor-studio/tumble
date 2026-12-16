@@ -62,6 +62,14 @@ Lead with **"turn photos you already have into vintage postcards"**: editor-firs
 
 **New features, in order:** photo dump batch (10 photos, one look, a 4:5 carousel) → stamp maker (photo + sticker) → flip video (built with the postcard back) → scrapbook page (9:16).
 
+**Added after the competitor review (Eight Shot, Pico Cam, 2026-12-16):**
+- **Translated App Store listing.** Pico Cam ships in 16 languages. Downloads are the biggest problem, and translating the listing is the cheapest way to show up in more countries' searches. The listing comes first; the app's own text follows later.
+- **Drawing on the postcard back.** Pico Cam lets people draw on the print. A finger-drawn signature or doodle beside the typed note makes the card feel more like theirs (endowment), using PencilKit.
+- **Photo-booth strip.** Eight Shot sells a four-shot strip. Here it's 4 photos from the camera roll in one look, as a vertical strip. It's a well-known keepsake, it works on Instagram, and it reuses the photo dump's multi-photo picker.
+- **Seasonal postcard and stamp designs.** Eight Shot drops limited film packs for Halloween and Christmas. Tumble drops seasonal postcard and stamp designs instead of filters: a reason to come back and something to post. Call a design "limited" only if it really goes away (CLAIMS.md).
+
+**Looked at and not doing:** shared albums (needs a server and accounts, and would break the "no Tumble photo cloud" claim), make-your-own-film sliders, double exposure, a shot counter and a Dynamic Island camera (camera features, and the camera is moving to second place).
+
 **Not doing:** AI effects, more filter packs as the paid product, a camera-first rebuild, or a public Android launch before iOS converts.
 
 **Build order:** see "Release roadmap" at the end. Every feature is mapped to a version there.
@@ -74,7 +82,9 @@ Lead with **"turn photos you already have into vintage postcards"**: editor-firs
 | Plain photo export | Clean, no mark | Clean |
 | Postcards | 2 styles, front only, "Posted with Tumble" postmark | All styles, back side + note, custom postmark, no Tumble mark |
 | Flip video | — | ✓ |
-| Stamps, photo dump, scrapbook | Try once, with the postmark | Unlimited, clean |
+| Drawing on the back | — (part of the back side) | ✓ |
+| Stamps, photo dump, photo-booth strip, scrapbook | Try once, with the postmark | Unlimited, clean |
+| Seasonal designs | One free design per drop | All |
 | Collection | ✓ | ✓ + monthly roll recap export |
 
 Free must be good enough to deliver a real "wow" and to spread (every free postcard advertises Tumble). Paid buys the things people want to show off, not just more filters.
@@ -241,9 +251,49 @@ Change one thing at a time, and act only on big differences (2× or more). If al
 - New title and subtitle with postcard + film intent (e.g. "Tumble: Vintage Postcard Cam"), checked in Astro MCP. Drop keywords ranking >50.
 - First 3 screenshots redone as before→after and postcard prints of the current app.
 - Start a Product Page Optimization test for the icon and screenshots (no release needed).
+- Translate the App Store listing (title, subtitle, keywords, description, promotional text) into the largest markets first, e.g. Spanish, Portuguese (Brazil), French, German, Japanese, Korean, Italian. Use the asc-localize-metadata skill, and check translated keywords in Astro MCP per country. The app's own text stays English for now.
 - Start the daily Instagram/TikTok formats (before→after reveal, hands POV, photo-dump carousel). Stop the headline-over-model creative.
 
 **Before 3.2:** 2 weeks of event data. Record the baseline: tap-through, downloads/day, how many reach a second session, and the most-used looks.
+
+**Baseline, recorded 2026-12-16 (App Store Connect; PostHog still to add)**
+
+| | 3.1.1 listing (Nov 20–30, 11 days) | 3.1.2 listing (Dec 1–14, 14 days) |
+|---|---|---|
+| Title / subtitle | Vintage Photo Editor / Retro Film Camera & Filters | Vintage Camera & Film / Retro Filters, Y2K & Postcards |
+| Impressions per day | ~253 | ~38 |
+| Product page views | 50 | 27 |
+| Tap-through (views ÷ impressions) | 1.8% | 5.1% |
+| First-time downloads | 13 (1.2/day) | 15 (1.1/day) |
+| Page → download | 26% | 56% |
+| Purchases | 0 | 0 |
+
+- Impressions fell ~85% from 1 December, when the 3.1.2 listing went live. The title dropped "Photo Editor" and the keywords dropped "grain" and "faded". Downloads held at about 1 a day, so the lost impressions were mostly people who never tapped.
+- Downloads are still about 1 a day against the target of 5. Getting into more searches (the translated listing, better keywords) matters more than raising tap-through.
+- Retention (opted-in devices only): 21 sessions in two weeks, about 2 active devices a week.
+
+**PostHog, App Store installs, Nov 27 – Dec 14** (project 771740, `build_channel = app_store`, test-account cohort excluded). Only 17 people, so read these as directions, not rates.
+
+| Step | People | Of installs |
+|---|---|---|
+| Installed | 17 | 100% |
+| Home viewed | 16 | 94% |
+| Picked a photo | 13 | 76% |
+| Opened Studio | 13 | 76% |
+| Previewed a look | 12 | 71% |
+| Opened Finish | 7 | 41% |
+| Chose postcard | 3 | 18% |
+| Saved or shared | 3 | 18% |
+| Saw a paywall | 2 | 12% |
+| Came back on another day | 4 | 24% |
+| Purchased | 0 | 0% |
+
+- **The biggest leaks are Studio → Finish (13 → 7) and Finish → save (7 → 3).** Most people try a few looks and leave without a finished photo, so they never get the "aha". This is what the 3.2 onboarding reveal and the postcard-first flow have to fix.
+- **People edit photos they already have, not new shots.** 28 photo picks came from the library and 3 from the camera. That backs editor-first and moving the camera to a tab.
+- **Postcards win when people get to Finish.** Postcard was picked in 6 of 8 format choices, and 2 of the 3 saves were postcards (Bordered Film, Classic Instant).
+- **Most-used looks are the free Core ones**, partly because they come first: Sunbleached (10 people), Warm Archive (9), Everyday (8), Overcast (8), Faded Instant (5). The most-previewed premium looks were Sepia Print and Pool Party (4 each), then Fogged, Platinum, Camcorder and Date Stamp (3 each). 4 of 10 Finish visits used "Original", with no film applied.
+- **The paywall barely shows:** 3 views from 2 people (2 from Settings, 1 when saving with Charcoal), and no purchases. That fits the plan's view that the free tier gives almost everything away.
+- **Data quality:** on Dec 5, events from another app (`glow_*`, `onboarding_focus_chosen`, no `build_channel`) arrived in this project. Always filter on `build_channel = app_store`, and check which app shares this project token.
 
 ### 3.2.0 — Postcard-first front door
 **Home and navigation**
@@ -257,6 +307,7 @@ Change one thing at a time, and act only on big differences (2× or more). If al
 - Postmark with date and place. Place comes from the photo's location data if present, otherwise typed. Never ask for location permission.
 - Stamp styles (decorative postage stamp on the back) and paper textures.
 - In-app flip animation with a haptic.
+- Draw on the back with a finger (PencilKit): a signature or doodle beside the typed note, with undo and one pen colour to start.
 
 **Onboarding (new)**
 - Welcome animation + "Make your first postcard".
@@ -334,7 +385,10 @@ If almost nobody picks yearly, add the monthly ~$3.99 anchor plan through Revenu
 - Add Photo dump to the home shortcuts and paywall benefits (paywall trigger on the second dump).
 - Refine the 3–5 most-used looks using the analytics data (improve only, no new looks).
 - Dismissed-paywall follow-up: after 3+ keepsakes and 7 days, a real one-time introductory or promotional offer. No fake countdown.
-- Store: a screenshot and reel for photo dumps.
+- **Photo-booth strip:** pick 4 photos, apply one look, and export a vertical strip (classic white or black border, optional date line). It reuses the photo dump picker.
+  - Free vs Complete: free gets one strip, with the postmark. Complete is unlimited and clean.
+  - Add it to the home shortcuts and paywall benefits.
+- Store: a screenshot and reel for photo dumps and the photo-booth strip.
 
 ### 3.5.0 — Stamps
 - Stamp maker: any photo in any look, cut out as a postage stamp with a serrated edge, denomination and postmark.
@@ -356,6 +410,8 @@ If almost nobody picks yearly, add the monthly ~$3.99 anchor plan through Revenu
 ### Outside app releases (ongoing)
 - **ASO:** a keyword and Product Page Optimization review each version; weekly `asc web analytics metrics` check.
 - **Instagram/TikTok:** daily posting from 3.1.2 on. A test reel for each upcoming feature 2–3 weeks before it's built. Creator seeding from 3.3 (offer codes).
+- **Seasonal drops (from 3.5):** a few postcard and stamp designs per season (Halloween, the holidays, Valentine's, summer), shipped with that season's release, part of Complete, with one free design per drop. Post a reel for each drop. Mark a design "limited" only if it is really removed afterwards.
+- **App translation:** after 3.3, translate the app's own text into the languages whose translated listings bring the most downloads.
 - **Android:** stays in closed beta. Before any public launch, add the yearly and lifetime products to Google Play under the same RevenueCat entitlement.
 - **Not on the roadmap:** AI effects, new filter packs as the paid product, a camera-first rebuild, weekly plans.
 
@@ -365,6 +421,7 @@ If almost nobody picks yearly, add the monthly ~$3.99 anchor plan through Revenu
 | PostHog fix + funnel events | 3.1.2 |
 | New title / subtitle / keywords / first screenshots | 3.1.2 |
 | Product Page Optimization test | 3.1.2 (no release) |
+| Translated App Store listing | 3.1.2 |
 | Home desk screen | 3.2 |
 | Tabs Make / Camera / Collection; camera not first | 3.2 |
 | Drawer renamed Collection (with migration) | 3.2 |
@@ -372,6 +429,7 @@ If almost nobody picks yearly, add the monthly ~$3.99 anchor plan through Revenu
 | Postmark with date and place | 3.2 |
 | Stamp styles on postcard, paper textures | 3.2 |
 | In-app flip animation | 3.2 |
+| Drawing on the postcard back | 3.2 |
 | New onboarding (welcome, question, picker, reveal, save gift) | 3.2 |
 | Analytics consent moved after first save | 3.2 |
 | Onboarding events | 3.2 |
@@ -392,6 +450,7 @@ If almost nobody picks yearly, add the monthly ~$3.99 anchor plan through Revenu
 | "Pay once, or try it free" wording everywhere | 3.3 |
 | Monthly anchor plan (if yearly underperforms) | after 3.3 data (no release) |
 | Photo dump batch (10 photos, 4:5, ordered carousel) | 3.4 |
+| Photo-booth strip (4 photos, vertical) | 3.4 |
 | Refine most-used looks | 3.4 |
 | Dismissed-paywall follow-up offer | 3.4 |
 | Stamp maker (photo + sticker, serrated edge) | 3.5 |
@@ -400,5 +459,7 @@ If almost nobody picks yearly, add the monthly ~$3.99 anchor plan through Revenu
 | Monthly roll recap + notification | 3.6 |
 | General notification ask (monthly roll reason) | 3.6 |
 | Scrapbook page (9:16) | 3.6 |
+| Seasonal postcard and stamp designs | each season from 3.5 |
+| App text translated | after 3.3 data |
 | Instagram/TikTok formats, creator seeding | ongoing from 3.1.2 / 3.3 |
 | Android public launch | not planned yet |
