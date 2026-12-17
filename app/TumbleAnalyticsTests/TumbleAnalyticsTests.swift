@@ -60,6 +60,23 @@ struct TumbleAnalyticsTests {
         ])
     }
 
+    @Test func cameraFirstFunnelUsesStableOrderedNames() {
+        let funnel: [AnalyticsEvent] = [
+            .cameraViewed(permission: "authorized"),
+            .filmShelfOpened(loadedFilmStockID: "fadedInstant"),
+            .sourceSelected(source: "camera"),
+            .finishOpened(filmStockID: "fadedInstant", premium: false),
+            .adjustOpened,
+        ]
+        #expect(funnel.map(\.name) == [
+            "camera_viewed", "film_shelf_opened", "source_selected", "finish_opened", "adjust_opened",
+        ])
+        #expect(AnalyticsEvent.cameraViewed(permission: "denied").properties["permission"] as? String == "denied")
+        let layered = AnalyticsEvent.filmLayerAdded(baseFilmStockID: "everyday", topFilmStockID: "silver", premium: true)
+        #expect(layered.name == "film_layer_added")
+        #expect(layered.properties["top_film_stock_id"] as? String == "silver")
+    }
+
     @Test func postcardAnalyticsRecordsPresenceButNeverContent() {
         let event = AnalyticsEvent.postcardConfigured(frameStyle: "classic", hasNote: true)
         #expect(event.properties["has_note"] as? Bool == true)

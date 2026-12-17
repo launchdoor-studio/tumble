@@ -17,9 +17,9 @@ enum EditorChromeMetrics {
 
     // Studio keeps one dock height for every tool and panel, so the photo
     // never jumps when switching between Film, Amount, and Crop.
-    static let studioDockHeight: CGFloat = 242
-    static let studioDockLargeTextHeight: CGFloat = 264
-    static let studioDockAccessibilityHeight: CGFloat = 300
+    static let studioDockHeight: CGFloat = 288
+    static let studioDockLargeTextHeight: CGFloat = 312
+    static let studioDockAccessibilityHeight: CGFloat = 352
     static let toolSwitcherHeight: CGFloat = 58
 
     static let filmThumbnailWidth: CGFloat = 72

@@ -13,6 +13,12 @@ struct FinishView: View {
     let draft: EditDraft
     @Binding var recipe: EditRecipe
     let onSaved: () -> Void
+    /// Set when Finish opens straight from the camera: the top bar then
+    /// closes back to the camera and offers Adjust.
+    let onAdjust: (() -> Void)?
+    /// Set when Finish opens straight from the camera: ✕ calls this instead
+    /// of dismissing, so the camera can ask before throwing the print away.
+    let onClose: (() -> Void)?
 
     @State private var format: FinishFormat
     @State private var filmPreview: UIImage?
@@ -36,10 +42,18 @@ struct FinishView: View {
     @FocusState private var backFieldFocused: BackField?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    init(draft: EditDraft, recipe: Binding<EditRecipe>, onSaved: @escaping () -> Void) {
+    init(
+        draft: EditDraft,
+        recipe: Binding<EditRecipe>,
+        onSaved: @escaping () -> Void,
+        onAdjust: (() -> Void)? = nil,
+        onClose: (() -> Void)? = nil
+    ) {
         self.draft = draft
         _recipe = recipe
         self.onSaved = onSaved
+        self.onAdjust = onAdjust
+        self.onClose = onClose
         _format = State(initialValue: recipe.wrappedValue.frameStyle == .none ? .photo : .postcard)
 #if DEBUG
         _showComplete = State(initialValue: ProcessInfo.processInfo.arguments.contains("-completeDemo"))
@@ -51,7 +65,7 @@ struct FinishView: View {
 #endif
     }
 
-    private var premium: Bool { !app.purchases.isUnlocked(recipe.stock) }
+    private var premium: Bool { !app.purchases.isUnlocked(recipe) }
     private var activeFrame: PostcardFrameStyle {
         format == .photo ? .none : (recipe.frameStyle == .none ? .classicInstant : recipe.frameStyle)
     }
@@ -64,9 +78,23 @@ struct FinishView: View {
             EditorBackground()
             VStack(spacing: 0) {
                 EditorTopBar(title: "Finish") {
-                    IconButton("chevron.left", accessibilityLabel: "Back to Studio") { dismiss() }
+                    if onAdjust != nil {
+                        IconButton("xmark", accessibilityLabel: "Back to camera") {
+                            if let onClose { onClose() } else { dismiss() }
+                        }
+                    } else {
+                        IconButton("chevron.left", accessibilityLabel: "Back to Studio") { dismiss() }
+                    }
                 } trailing: {
-                    Color.clear.frame(width: EditorChromeMetrics.minimumHitTarget, height: 1)
+                    if let onAdjust {
+                        Button(action: onAdjust) {
+                            Label("Adjust", systemImage: "slider.horizontal.3")
+                        }
+                        .buttonStyle(PrimaryButtonStyle(fill: false, height: EditorChromeMetrics.topBarPrimaryVisualHeight))
+                        .accessibilityHint("Crop the photo and set the film's strength")
+                    } else {
+                        Color.clear.frame(width: EditorChromeMetrics.minimumHitTarget, height: 1)
+                    }
                 }
                 preview
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -114,7 +142,7 @@ struct FinishView: View {
             )
         }
         .onChange(of: showComplete) { _, shown in
-            guard !shown, resumeAfterUnlock, app.purchases.isUnlocked(recipe.stock), let pendingAction else { return }
+            guard !shown, resumeAfterUnlock, app.purchases.isUnlocked(recipe), let pendingAction else { return }
             resumeAfterUnlock = false
             TumbleAnalytics.shared.capture(.exportStarted(format: formatName, action: pendingAction.rawValue, premium: true))
             Task { await perform(pendingAction) }
@@ -151,9 +179,15 @@ struct FinishView: View {
                         ))
                         captureBackConfiguration()
                         ReviewPrompter.shared.recordSuccessfulExport()
-                        if let shareData {
-                            let back = shareBackData
-                            Task { await keepInDrawer(shareData, back: back) }
+                        let back = shareBackData
+                        let shared = shareData
+                        Task {
+                            if let shared { await keepInDrawer(shared, back: back) }
+                            // From the camera, sharing is the last step, like Save.
+                            if onClose != nil {
+                                await app.drafts.discard()
+                                onSaved()
+                            }
                         }
                     } else {
                         TumbleAnalytics.shared.capture(.exportFailed(
@@ -388,7 +422,7 @@ struct FinishView: View {
     private func request(_ action: FinishAction) {
         pendingAction = action
         if premium {
-            TumbleAnalytics.shared.capture(.premiumExportGated(filmStockID: recipe.stockID, action: action.rawValue))
+            TumbleAnalytics.shared.capture(.premiumExportGated(filmStockID: recipe.stocks.first { !app.purchases.isUnlocked($0) }?.id ?? recipe.stockID, action: action.rawValue))
             showComplete = true
             return
         }

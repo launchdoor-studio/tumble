@@ -8,8 +8,8 @@
   },
   "paths": {
     "plan": ".asc/screenshots.json",
-    "raw_dir": "./screenshots/3.1/raw",
-    "framed_dir": "./screenshots/3.1/framed"
+    "raw_dir": "./screenshots/3.2/raw",
+    "framed_dir": "./screenshots/3.2/framed"
   },
   "pipeline": {
     "frame_enabled": false,
@@ -18,6 +18,6 @@
   "upload": {
     "version_localization_id": "",
     "device_type": "APP_IPHONE_67",
-    "source_dir": "./screenshots/3.1/final"
+    "source_dir": "./screenshots/3.2/final"
   }
 }

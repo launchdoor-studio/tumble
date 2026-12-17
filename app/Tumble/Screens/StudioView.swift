@@ -10,6 +10,11 @@ struct StudioView: View {
 
     let draft: EditDraft
     let onSaved: () -> Void
+    /// Set when Studio is Adjust, shown inside the print flow: Done hands the
+    /// adjusted recipe back, and ✕ calls `onCancel`. The flow decides what
+    /// both mean; Studio does not dismiss itself.
+    let onDone: ((EditRecipe) -> Void)?
+    let onCancel: (() -> Void)?
 
     @State private var recipe: EditRecipe
     @State private var preview: UIImage?
@@ -30,12 +35,21 @@ struct StudioView: View {
     @State private var previewIsStale = false
     @State private var cropBase: UIImage?
     @State private var cropBaseRecipe: EditRecipe?
+    /// Which film the strip edits: the base film, or the one laid on top.
+    @State private var layer: FilmLayer = .base
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage(FilmStockCatalog.storageKey) private var lastSelectedStockID = FilmStockCatalog.defaultStock.id
 
-    init(draft: EditDraft, onSaved: @escaping () -> Void) {
+    init(
+        draft: EditDraft,
+        onSaved: @escaping () -> Void,
+        onDone: ((EditRecipe) -> Void)? = nil,
+        onCancel: (() -> Void)? = nil
+    ) {
         self.draft = draft
         self.onSaved = onSaved
+        self.onDone = onDone
+        self.onCancel = onCancel
         _recipe = State(initialValue: draft.recipe)
         _selectedPackID = State(initialValue: draft.recipe.stock.packID)
         _showingOriginal = State(initialValue: DebugLaunch.showsOriginal)
@@ -44,7 +58,7 @@ struct StudioView: View {
         )
 #if DEBUG
         _adjustingAmount = State(initialValue: ProcessInfo.processInfo.arguments.contains("-amountDemo"))
-        _showFinish = State(initialValue: ProcessInfo.processInfo.arguments.contains("-finishDemo"))
+        _showFinish = State(initialValue: onDone == nil && ProcessInfo.processInfo.arguments.contains("-finishDemo"))
 #endif
     }
 
@@ -77,6 +91,8 @@ struct StudioView: View {
             app.drafts.update(value)
             let geometryOnly = oldValue.stockID == value.stockID
                 && oldValue.intensity == value.intensity
+                && oldValue.topStockID == value.topStockID
+                && oldValue.topIntensity == value.topIntensity
                 && oldValue.quarterTurns == value.quarterTurns
             if selectedTool == .crop, geometryOnly {
                 // The crop canvas draws geometry live; refresh the finished
@@ -84,10 +100,8 @@ struct StudioView: View {
                 previewIsStale = true
                 return
             }
-            schedulePreviewRender(
-                value,
-                debounce: oldValue.stockID == value.stockID ? .milliseconds(45) : .zero
-            )
+            let filmsChanged = oldValue.stockID != value.stockID || oldValue.topStockID != value.topStockID
+            schedulePreviewRender(value, debounce: filmsChanged ? .zero : .milliseconds(45))
             if selectedTool == .crop { Task { await renderCropBase() } }
         }
         .onChange(of: selectedTool) { _, tool in
@@ -128,20 +142,35 @@ struct StudioView: View {
     // MARK: Top bar
 
     private var topBar: some View {
-        EditorTopBar(title: selectedTool == .crop ? "Crop" : nil) {
-            IconButton("xmark", accessibilityLabel: "Cancel editing") { showDiscard = true }
+        EditorTopBar(title: selectedTool == .crop ? "Crop" : (onDone == nil ? nil : "Adjust")) {
+            if onDone != nil {
+                IconButton("xmark", accessibilityLabel: "Cancel adjustments") { onCancel?() }
+            } else {
+                IconButton("xmark", accessibilityLabel: "Cancel editing") { showDiscard = true }
+            }
         } trailing: {
             if selectedTool == .film { compareButton }
-            Button { openFinish() } label: {
-                HStack(spacing: 5) {
-                    Text("Next")
-                    Image(systemName: "arrow.right")
-                        .font(.system(size: 13, weight: .bold))
+            if let onDone {
+                Button {
+                    app.drafts.update(recipe)
+                    onDone(recipe)
+                } label: {
+                    Text("Done")
                 }
+                .buttonStyle(PrimaryButtonStyle(fill: false, height: EditorChromeMetrics.topBarPrimaryVisualHeight))
+                .disabled(preview == nil)
+            } else {
+                Button { openFinish() } label: {
+                    HStack(spacing: 5) {
+                        Text("Next")
+                        Image(systemName: "arrow.right")
+                            .font(.system(size: 13, weight: .bold))
+                    }
+                }
+                .buttonStyle(PrimaryButtonStyle(fill: false, height: EditorChromeMetrics.topBarPrimaryVisualHeight))
+                .accessibilityLabel("Next")
+                .disabled(preview == nil)
             }
-            .buttonStyle(PrimaryButtonStyle(fill: false, height: EditorChromeMetrics.topBarPrimaryVisualHeight))
-            .accessibilityLabel("Next")
-            .disabled(preview == nil)
         }
     }
 
@@ -187,9 +216,9 @@ struct StudioView: View {
                 Image(uiImage: image)
                     .resizable()
                     .scaledToFit()
-                    .id(showsOriginal ? "original" : (previewStockID ?? recipe.stockID))
+                    .id(showsOriginal ? "original" : (previewStockID ?? Self.filmKey(recipe)))
                     .transition(.opacity)
-                    .accessibilityLabel(showsOriginal ? "Original photo" : "Photo with \(recipe.stock.name)")
+                    .accessibilityLabel(showsOriginal ? "Original photo" : "Photo with \(filmDescription)")
             } else {
                 ProgressView().tint(Palette.amber)
             }
@@ -260,6 +289,7 @@ struct StudioView: View {
 
     private var filmBrowser: some View {
         VStack(alignment: .leading, spacing: 4) {
+            layerSwitch
             HStack(spacing: 6) {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 6) {
@@ -277,6 +307,7 @@ struct StudioView: View {
 
                 IconButton("slider.horizontal.3", accessibilityLabel: "Adjust film amount") { beginAdjustingAmount() }
                     .padding(.trailing, 8)
+                    .disabled(layer == .top && recipe.topStock == nil)
             }
             filmPicker
         }
@@ -291,18 +322,24 @@ struct StudioView: View {
                     ForEach(
                         FilmStockCatalog.groupedByPack.first(where: { $0.pack.id == selectedPackID })?.stocks ?? []
                     ) { stock in
+                        let selected = layerStockID == stock.id
                         FilmThumbnailCard(
                             stock: stock,
                             sourceData: sourceData,
                             draftID: draft.id,
                             capturedAt: draft.capturedAt,
                             quarterTurns: recipe.quarterTurns,
-                            selected: recipe.stockID == stock.id,
-                            amount: recipe.intensity,
-                            premium: !app.purchases.isUnlocked(stock)
+                            selected: selected,
+                            amount: layerIntensity,
+                            premium: !app.purchases.isUnlocked(stock),
+                            under: layer == .top
+                                ? FilmUnder(stockID: recipe.stockID, intensity: recipe.intensity, topIntensity: recipe.topIntensity)
+                                : nil
                         ) {
-                            if recipe.stockID == stock.id {
+                            if selected {
                                 beginAdjustingAmount()
+                            } else if layer == .top {
+                                selectTopFilm(stock)
                             } else {
                                 selectFilm(stock)
                             }
@@ -316,8 +353,8 @@ struct StudioView: View {
             .onChange(of: selectedPackID) { _, packID in
                 // Show the selected film if it is in this collection;
                 // otherwise start the strip at the collection's first film.
-                if recipe.stock.packID == packID {
-                    reader.scrollTo(recipe.stockID, anchor: .center)
+                if let id = layerStockID, FilmStockCatalog.stock(for: id)?.packID == packID {
+                    reader.scrollTo(id, anchor: .center)
                 } else if let first = FilmStockCatalog.groupedByPack.first(where: { $0.pack.id == packID })?.stocks.first {
                     reader.scrollTo(first.id, anchor: .leading)
                 }
@@ -329,22 +366,22 @@ struct StudioView: View {
         VStack(spacing: 10) {
             HStack(spacing: 8) {
                 IconButton("xmark", accessibilityLabel: "Cancel film amount") {
-                    recipe.intensity = amountBeforeAdjusting
+                    layerIntensityBinding.wrappedValue = amountBeforeAdjusting
                     adjustingAmount = false
                 }
                 Spacer(minLength: 0)
                 VStack(spacing: 2) {
                     HStack(spacing: 5) {
-                        Text(recipe.stock.name)
+                        Text(layer == .top ? "\(layerStock.name) on top" : layerStock.name)
                             .font(Typography.headline)
-                        if !app.purchases.isUnlocked(recipe.stock) {
+                        if !app.purchases.isUnlocked(layerStock) {
                             Image(systemName: "lock.fill")
                                 .font(.system(size: 11, weight: .bold))
                                 .foregroundStyle(Palette.amber)
                                 .accessibilityLabel("Tumble Complete")
                         }
                     }
-                    Text(recipe.stock.blurb)
+                    Text(layerStock.blurb)
                         .font(Typography.caption)
                         .foregroundStyle(Palette.textSecondary)
                         .lineLimit(1)
@@ -358,8 +395,8 @@ struct StudioView: View {
             .padding(.horizontal, 8)
 
             HStack(spacing: 14) {
-                CompactAmountSlider(value: $recipe.intensity)
-                Text("\(Int((recipe.intensity * 100).rounded()))")
+                CompactAmountSlider(value: layerIntensityBinding)
+                Text("\(Int((layerIntensity * 100).rounded()))")
                     .font(.system(.title3, design: .rounded, weight: .semibold).monospacedDigit())
                     .foregroundStyle(Palette.textPrimary)
                     .frame(width: 48, alignment: .trailing)
@@ -408,7 +445,7 @@ struct StudioView: View {
     }
 
     private func beginAdjustingAmount() {
-        amountBeforeAdjusting = recipe.intensity
+        amountBeforeAdjusting = layerIntensity
         Haptics.selection()
         adjustingAmount = true
     }
@@ -416,7 +453,8 @@ struct StudioView: View {
     private func selectFilm(_ stock: FilmStock) {
         recipe.stockID = stock.id
         selectedPackID = stock.packID
-        lastSelectedStockID = stock.id
+        // From Adjust, the camera keeps the film loaded in it.
+        if onDone == nil { lastSelectedStockID = stock.id }
         showingOriginal = false
         Haptics.selection()
         TumbleAnalytics.shared.capture(.filmPreviewed(
@@ -424,6 +462,133 @@ struct StudioView: View {
             packID: stock.packID,
             premium: !app.purchases.isUnlocked(stock)
         ))
+    }
+
+    private func selectTopFilm(_ stock: FilmStock) {
+        if recipe.topStockID == nil { recipe.topIntensity = EditRecipe.defaultTopIntensity }
+        recipe.topStockID = stock.id
+        selectedPackID = stock.packID
+        showingOriginal = false
+        Haptics.selection()
+        TumbleAnalytics.shared.capture(.filmLayerAdded(
+            baseFilmStockID: recipe.stockID,
+            topFilmStockID: stock.id,
+            premium: !app.purchases.isUnlocked(stock)
+        ))
+    }
+
+    private func removeTopFilm() {
+        Haptics.selection()
+        recipe.topStockID = nil
+        layer = .base
+        selectedPackID = recipe.stock.packID
+    }
+
+    // MARK: Layers
+
+    private var layerSwitch: some View {
+        HStack(spacing: 8) {
+            layerChip(
+                label: "Base",
+                film: recipe.stock.name,
+                selected: layer == .base,
+                accessibility: "Base film, \(recipe.stock.name)"
+            ) { switchLayer(to: .base) }
+
+            if let top = recipe.topStock {
+                layerChip(
+                    label: "On top",
+                    film: top.name,
+                    selected: layer == .top,
+                    accessibility: "Film on top, \(top.name)"
+                ) { switchLayer(to: .top) }
+                Button { removeTopFilm() } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundStyle(Palette.textSecondary)
+                        .frame(width: 26, height: 26)
+                        .background(Palette.surfaceRaised, in: Circle())
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(PressableButtonStyle())
+                .accessibilityLabel("Remove \(top.name) from on top")
+            } else {
+                Button { switchLayer(to: .top) } label: {
+                    Label("Film on top", systemImage: "plus")
+                        .font(Typography.captionEmphasized)
+                        .foregroundStyle(layer == .top ? Palette.ink : Palette.textPrimary)
+                        .padding(.horizontal, 12)
+                        .frame(height: 32)
+                        .background(layer == .top ? Palette.amber : Palette.surfaceRaised, in: Capsule())
+                        .overlay(Capsule().stroke(Palette.hairline))
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(PressableButtonStyle())
+                .accessibilityLabel("Add a film on top")
+                .accessibilityHint("Then pick a film to lay over the base film")
+                .accessibilityAddTraits(layer == .top ? .isSelected : [])
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 16)
+    }
+
+    private func layerChip(
+        label: String,
+        film: String,
+        selected: Bool,
+        accessibility: String,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            HStack(spacing: 5) {
+                Text(label.uppercased())
+                    .font(.system(size: 10, weight: .bold))
+                    .tracking(0.6)
+                    .opacity(0.7)
+                Text(film)
+                    .font(Typography.captionEmphasized)
+                    .lineLimit(1)
+            }
+            .foregroundStyle(selected ? Palette.ink : Palette.textPrimary)
+            .padding(.horizontal, 12)
+            .frame(height: 32)
+            .background(selected ? Palette.amber : Palette.surfaceRaised, in: Capsule())
+            .overlay(Capsule().stroke(Palette.hairline))
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressableButtonStyle())
+        .accessibilityLabel(accessibility)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    private func switchLayer(to newLayer: FilmLayer) {
+        guard newLayer != layer else { return }
+        Haptics.selection()
+        layer = newLayer
+        if let id = layerStockID, let stock = FilmStockCatalog.stock(for: id) {
+            selectedPackID = stock.packID
+        }
+    }
+
+    /// The film the strip is editing, if that layer has one.
+    private var layerStockID: String? { layer == .base ? recipe.stockID : recipe.topStockID }
+    private var layerStock: FilmStock { layer == .base ? recipe.stock : (recipe.topStock ?? recipe.stock) }
+    private var layerIntensity: Double { layer == .base ? recipe.intensity : recipe.topIntensity }
+    private var layerIntensityBinding: Binding<Double> {
+        layer == .base ? $recipe.intensity : $recipe.topIntensity
+    }
+
+    private var filmDescription: String {
+        if let top = recipe.topStock { return "\(recipe.stock.name), with \(top.name) on top" }
+        return recipe.stock.name
+    }
+
+    static func filmKey(_ recipe: EditRecipe) -> String {
+        [recipe.stockID, recipe.topStockID].compactMap { $0 }.joined(separator: "+")
     }
 
     private var cropBaseAspect: Double {
@@ -493,6 +658,7 @@ struct StudioView: View {
         var sourceRecipe = requestedRecipe
         sourceRecipe.stockID = FilmStockCatalog.defaultStock.id
         sourceRecipe.intensity = 0
+        sourceRecipe.topStockID = nil
         sourceRecipe.frameID = PostcardFrameStyle.none.rawValue
         sourceRecipe.note = ""
         let needsOriginal = originalPreviewRecipe != sourceRecipe
@@ -505,7 +671,7 @@ struct StudioView: View {
         ) else { return }
         guard !Task.isCancelled, requestedRecipe == recipe else { return }
         preview = rendered.preview
-        previewStockID = requestedRecipe.stockID
+        previewStockID = Self.filmKey(requestedRecipe)
         if let original = rendered.original {
             originalPreview = original
             originalPreviewRecipe = sourceRecipe
@@ -588,6 +754,8 @@ private struct FilmThumbnailCard: View {
     let selected: Bool
     let amount: Double
     let premium: Bool
+    /// In the "on top" strip, the base film each thumbnail is laid over.
+    var under: FilmUnder? = nil
     let action: () -> Void
 
     @State private var image: UIImage?
@@ -652,15 +820,16 @@ private struct FilmThumbnailCard: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(PressableButtonStyle())
-        .task(id: "\(draftID.uuidString)|\(stock.id)|\(quarterTurns)|\(sourceData == nil ? 0 : 1)") {
+        .task(id: "\(draftID.uuidString)|\(stock.id)|\(quarterTurns)|\(under?.key ?? "")|\(sourceData == nil ? 0 : 1)") {
             guard let sourceData else { return }
-            let key = "\(draftID.uuidString)|\(stock.id)|\(quarterTurns)"
+            let key = "\(draftID.uuidString)|\(stock.id)|\(quarterTurns)|\(under?.key ?? "")"
             if let data = await FilmThumbnailRepository.shared.thumbnail(
                 key: key,
                 sourceData: sourceData,
                 stock: stock,
                 quarterTurns: quarterTurns,
-                capturedAt: capturedAt
+                capturedAt: capturedAt,
+                under: under
             ) {
                 image = UIImage(data: data)
             }
@@ -682,11 +851,20 @@ private actor FilmThumbnailRepository {
         sourceData: Data,
         stock: FilmStock,
         quarterTurns: Int,
-        capturedAt: Date
+        capturedAt: Date,
+        under: FilmUnder?
     ) -> Data? {
         if let cached = values[key] { return cached }
         guard !Task.isCancelled else { return nil }
-        let recipe = EditRecipe(stockID: stock.id, quarterTurns: quarterTurns)
+        let recipe = under.map {
+            EditRecipe(
+                stockID: $0.stockID,
+                intensity: $0.intensity,
+                quarterTurns: quarterTurns,
+                topStockID: stock.id,
+                topIntensity: $0.topIntensity
+            )
+        } ?? EditRecipe(stockID: stock.id, quarterTurns: quarterTurns)
         guard let image = TumblePhotoFilter.renderEditedPreview(
             from: sourceData,
             recipe: recipe,
@@ -700,6 +878,22 @@ private actor FilmThumbnailRepository {
             values.removeValue(forKey: order.removeFirst())
         }
         return data
+    }
+}
+
+private enum FilmLayer {
+    case base
+    case top
+}
+
+/// The base film a thumbnail in the "on top" strip is laid over.
+private struct FilmUnder: Sendable {
+    let stockID: String
+    let intensity: Double
+    let topIntensity: Double
+
+    var key: String {
+        "\(stockID)@\(Int((intensity * 100).rounded()))+\(Int((topIntensity * 100).rounded()))"
     }
 }
 

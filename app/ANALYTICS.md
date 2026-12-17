@@ -28,11 +28,19 @@ Production insights must filter to `build_channel = app_store`.
 
 ## Primary funnel
 
-`home_viewed → source_selected → studio_opened → finish_opened → export_completed`
+From 3.2 the camera is the first screen:
+
+`camera_viewed → source_selected → finish_opened → export_completed`
+
+Before 3.2 (Home first): `home_viewed → source_selected → studio_opened → finish_opened → export_completed`
 
 | Event | Properties |
 | --- | --- |
-| `home_viewed` | common properties |
+| `camera_viewed` | `permission`: `authorized`, `denied`, `restricted` or `not_determined` (3.2+) |
+| `film_shelf_opened` | `loaded_film_stock_id` (3.2+) |
+| `adjust_opened` | common properties; Finish's Adjust button (3.2+) |
+| `film_layer_added` | `base_film_stock_id`, `top_film_stock_id`, `premium`; a second film laid on top in Adjust (3.2+) |
+| `home_viewed` | common properties (before 3.2) |
 | `home_entry_selected` | `entry_point`; optional `film_stock_id`, `intended_format` |
 | `source_selected` | `source`: `library` or `camera` |
 | `source_preparation_finished` | `source`, `outcome`; safe optional `reason` |

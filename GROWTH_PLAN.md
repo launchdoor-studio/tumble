@@ -22,6 +22,8 @@ Tumble 3.1.1 has 0 paying users. The user wants to know where the funnel breaks 
 ## Lead feature decision (recommendation)
 Lead with **"turn photos you already have into vintage postcards"**: editor-first import, with the postcard as the signature output. The camera stays as a secondary mode. Reasons: search intent is editor-shaped, the best-performing reels are the postcard object, and the 2026 stamp/scrapbook wave (Stampa, StampCam, Stampt, Stampo…) shows demand for a collectible output, not just another filter. Prequel and Picsart compete on breadth; Tumble can't win on breadth. The camera feedback from one friend isn't enough evidence to change direction.
 
+**Update, Dec 17 2026:** decided to make the camera the first screen in 3.2, shaped like an instant camera. Home felt like a menu in front of the app. The postcard stays the output, and Library sits next to the shutter, so library-first use (28 of 31 picks) is still one tap away. Measure it with `camera_viewed`, `source_selected` and `film_shelf_opened`.
+
 ## Actions (to execute after approval)
 **A. Instrument first (blocking)**
 - Fix the PostHog token injection for Xcode Cloud (`app/project.yml`, `app/ci_scripts/`, `TumbleAnalytics`). Verify events arrive from a TestFlight build. Track the funnel: onboarding → first import → first look applied → premium look previewed → paywall shown → export.
@@ -57,7 +59,7 @@ Lead with **"turn photos you already have into vintage postcards"**: editor-firs
 - Postcard becomes the main feature: front and back, a postmark with date and place, stamp styles, paper textures.
 - No new looks. Improve the most-used ones, and make sure the strongest looks include some free ones.
 - Drawer → Collection: albums, the monthly roll recap, and scrapbook pages exported from it.
-- Camera becomes a tab, not the first screen.
+- The camera is the first screen (an instant camera), with Library next to the shutter.
 - Free postcards carry a small postmark watermark that Complete removes.
 
 **New features, in order:** photo dump batch (10 photos, one look, a 4:5 carousel) → stamp maker (photo + sticker) → flip video (built with the postcard back) → scrapbook page (9:16).
@@ -68,9 +70,9 @@ Lead with **"turn photos you already have into vintage postcards"**: editor-firs
 - **Photo-booth strip.** Eight Shot sells a four-shot strip. Here it's 4 photos from the camera roll in one look, as a vertical strip. It's a well-known keepsake, it works on Instagram, and it reuses the photo dump's multi-photo picker.
 - **Seasonal postcard and stamp designs.** Eight Shot drops limited film packs for Halloween and Christmas. Tumble drops seasonal postcard and stamp designs instead of filters: a reason to come back and something to post. Call a design "limited" only if it really goes away (CLAIMS.md).
 
-**Looked at and not doing:** shared albums (needs a server and accounts, and would break the "no Tumble photo cloud" claim), make-your-own-film sliders, double exposure, a shot counter and a Dynamic Island camera (camera features, and the camera is moving to second place).
+**Looked at and not doing:** shared albums (needs a server and accounts, and would break the "no Tumble photo cloud" claim), make-your-own-film sliders, double exposure, a shot counter and a Dynamic Island camera (revisit now that the camera is the first screen).
 
-**Not doing:** AI effects, more filter packs as the paid product, a camera-first rebuild, or a public Android launch before iOS converts.
+**Not doing:** AI effects, more filter packs as the paid product, or a public Android launch before iOS converts.
 
 **Build order:** see "Release roadmap" at the end. Every feature is mapped to a version there.
 
@@ -289,18 +291,19 @@ Change one thing at a time, and act only on big differences (2× or more). If al
 | Purchased | 0 | 0% |
 
 - **The biggest leaks are Studio → Finish (13 → 7) and Finish → save (7 → 3).** Most people try a few looks and leave without a finished photo, so they never get the "aha". This is what the 3.2 onboarding reveal and the postcard-first flow have to fix.
-- **People edit photos they already have, not new shots.** 28 photo picks came from the library and 3 from the camera. That backs editor-first and moving the camera to a tab.
+- **People edit photos they already have, not new shots.** 28 photo picks came from the library and 3 from the camera. That backs keeping Library one tap from the first screen. The 3.2 camera has Library right next to the shutter.
 - **Postcards win when people get to Finish.** Postcard was picked in 6 of 8 format choices, and 2 of the 3 saves were postcards (Bordered Film, Classic Instant).
 - **Most-used looks are the free Core ones**, partly because they come first: Sunbleached (10 people), Warm Archive (9), Everyday (8), Overcast (8), Faded Instant (5). The most-previewed premium looks were Sepia Print and Pool Party (4 each), then Fogged, Platinum, Camcorder and Date Stamp (3 each). 4 of 10 Finish visits used "Original", with no film applied.
 - **The paywall barely shows:** 3 views from 2 people (2 from Settings, 1 when saving with Charcoal), and no purchases. That fits the plan's view that the free tier gives almost everything away.
 - **Data quality:** on Dec 5, events from another app (`glow_*`, `onboarding_focus_chosen`, no `build_channel`) arrived in this project. Always filter on `build_channel = app_store`, and check which app shares this project token.
 
 ### 3.2.0 — Postcard-first front door
-**Home and navigation**
-- New home screen ("desk"): a "Make a postcard" hero, shortcuts row, and a recent keepsakes row. Stamp, Photo dump and Scrapbook shortcuts appear only once those features ship.
-- Tabs: **Make · Camera · Collection**.
-  - Camera becomes a tab with live film looks, no longer the first screen.
-  - Drawer is renamed Collection: same prints grouped by month, including the "From the roll" legacy prints, with nothing lost in migration.
+**The camera is the app** (decided Dec 17 2026, replacing the Home "desk" and tabs)
+- Home is removed. The app opens on an instant camera: a cream body, a square viewfinder showing the loaded film live, a print slot, and Film · shutter · Library along the bottom. Drawer and Settings are buttons on the body.
+- Film opens a shelf of film boxes grouped by pack. Each box shows a sample through its film; Complete films carry a padlock and open the Complete paywall.
+- A shot comes out of the slot as a print once, develops, then opens in Finish. A library pick is already a picture, so it skips the print and opens straight in Adjust (Done → Finish). Share or Save is the last step. Closing without either asks "Throw this print away?", so a print never comes back out of the camera.
+- Adjust (from Finish): swap the base film, or lay a second film on top of the first film's result, each with its own strength; plus crop. A Complete film on top is gated at export like a Complete base film. Measure with `film_layer_added`.
+- Drawer is renamed Collection: same prints grouped by month, including the "From the roll" legacy prints, with nothing lost in migration.
 
 **Postcard 2.0**
 - Front and back. The back holds the handwritten-style note, with an editable pre-filled "Wish you were here."
@@ -413,7 +416,7 @@ If almost nobody picks yearly, add the monthly ~$3.99 anchor plan through Revenu
 - **Seasonal drops (from 3.5):** a few postcard and stamp designs per season (Halloween, the holidays, Valentine's, summer), shipped with that season's release, part of Complete, with one free design per drop. Post a reel for each drop. Mark a design "limited" only if it is really removed afterwards.
 - **App translation:** after 3.3, translate the app's own text into the languages whose translated listings bring the most downloads.
 - **Android:** stays in closed beta. Before any public launch, add the yearly and lifetime products to Google Play under the same RevenueCat entitlement.
-- **Not on the roadmap:** AI effects, new filter packs as the paid product, a camera-first rebuild, weekly plans.
+- **Not on the roadmap:** AI effects, new filter packs as the paid product, weekly plans.
 
 ### Every feature → version (checklist)
 | Feature / change | Version |
@@ -422,8 +425,7 @@ If almost nobody picks yearly, add the monthly ~$3.99 anchor plan through Revenu
 | New title / subtitle / keywords / first screenshots | 3.1.2 |
 | Product Page Optimization test | 3.1.2 (no release) |
 | Translated App Store listing | 3.1.2 |
-| Home desk screen | 3.2 |
-| Tabs Make / Camera / Collection; camera not first | 3.2 |
+| Camera first: instant camera, film shelf, print eject → Finish + Adjust (Home removed) | 3.2 |
 | Drawer renamed Collection (with migration) | 3.2 |
 | Postcard front + back, note on back | 3.2 |
 | Postmark with date and place | 3.2 |

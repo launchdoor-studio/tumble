@@ -12,26 +12,37 @@ final class TumbleThreeOneUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Photo"].exists)
         XCTAssertTrue(app.buttons["Postcard"].exists)
         app.buttons["Start with my photo"].tap()
-        XCTAssertTrue(app.alerts["Help improve Tumble?"].waitForExistence(timeout: 3))
+        // Where consent is required the introduction asks about analytics
+        // before finishing; elsewhere analytics is on by default and it
+        // finishes straight away.
+        let consent = app.alerts["Help improve Tumble?"]
+        if consent.waitForExistence(timeout: 3) {
+            XCTAssertTrue(consent.buttons["Not now"].exists)
+        }
     }
 
     @MainActor
-    func testEditingFirstHome() {
+    func testCameraIsTheFirstScreen() {
         let app = XCUIApplication()
-        app.launchArguments = ["-skipOnboard"]
+        app.launchArguments = ["-skipOnboard", "-cameraDemo"]
         app.launch()
 
-        XCTAssertTrue(app.buttons["Choose a Photo"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["Take a Photo"].exists)
-        XCTAssertTrue(app.staticTexts["A signature finish"].exists)
+        XCTAssertTrue(app.buttons["Take photo"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Library"].exists)
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Film, '")).firstMatch.exists)
+        XCTAssertTrue(app.buttons["Drawer"].exists)
+        XCTAssertTrue(app.buttons["Settings"].exists)
+        for label in ["Take photo", "Library", "Drawer", "Settings"] {
+            XCTAssertGreaterThanOrEqual(app.buttons[label].frame.height, 44, "\(label) is too small to tap")
+        }
     }
 
     @MainActor
-    func testStudioRoutesToFinish() {
+    func testAdjustReturnsToFinish() {
         let app = XCUIApplication()
         app.launchArguments = ["-skipOnboard", "-studioDemo", "-demoStock", "fadedInstant"]
         app.launch()
-        XCTAssertTrue(app.buttons["Next"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 8))
         XCTAssertTrue(app.buttons["Compare"].exists)
         XCTAssertTrue(app.buttons["Crop"].exists)
         XCTAssertGreaterThanOrEqual(app.buttons["Film"].frame.height, 44)
@@ -44,8 +55,9 @@ final class TumbleThreeOneUITests: XCTestCase {
         app.buttons["Crop"].tap()
         XCTAssertTrue(app.buttons["Rotate"].waitForExistence(timeout: 3))
         app.buttons["Film"].tap()
-        app.buttons["Next"].tap()
+        app.buttons["Done"].tap()
         XCTAssertTrue(app.staticTexts["Finish"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Adjust"].exists)
         XCTAssertTrue(app.buttons["Photo"].exists)
         XCTAssertTrue(app.buttons["Postcard"].exists)
         XCTAssertGreaterThanOrEqual(app.buttons["Photo"].frame.height, 44)
@@ -53,13 +65,13 @@ final class TumbleThreeOneUITests: XCTestCase {
     }
 
     @MainActor
-    func testNewEditOpensPickerWithoutReplacementPrompt() {
+    func testLibraryOpensPickerWithoutReplacementPrompt() {
         let app = XCUIApplication()
-        app.launchArguments = ["-skipOnboard", "-clearDraft"]
+        app.launchArguments = ["-skipOnboard", "-clearDraft", "-cameraDemo"]
         app.launch()
-        let choosePhoto = app.buttons["Choose a Photo"]
-        XCTAssertTrue(choosePhoto.waitForExistence(timeout: 5))
-        choosePhoto.tap()
+        let library = app.buttons["Library"]
+        XCTAssertTrue(library.waitForExistence(timeout: 5))
+        library.tap()
         XCTAssertFalse(app.buttons["Start New Edit"].exists)
         XCTAssertFalse(app.staticTexts["Start a new edit?"].exists)
     }
@@ -88,10 +100,10 @@ final class TumbleThreeOneUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Finish"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.buttons["Classic Instant"].exists)
         XCTAssertTrue(app.buttons["Classic Instant"].isSelected)
-        XCTAssertEqual(app.otherElements.matching(identifier: "Postcard style preview").count, 1)
+        XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "Postcard style preview").count, 1)
         app.buttons["Vintage Postcard"].tap()
         XCTAssertTrue(app.buttons["Vintage Postcard"].isSelected)
-        XCTAssertEqual(app.otherElements.matching(identifier: "Postcard style preview").count, 1)
+        XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "Postcard style preview").count, 1)
     }
 
     @MainActor

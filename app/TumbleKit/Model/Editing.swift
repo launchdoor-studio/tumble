@@ -211,6 +211,12 @@ public struct EditRecipe: Codable, Equatable, Sendable {
     public var note: String
     /// The postcard's back. Only used when the print is a postcard.
     public var back: PostcardBack
+    /// A second film laid over the first one's result, or `nil` for none.
+    public var topStockID: String?
+    /// How strongly the top film is applied, 0...1.
+    public var topIntensity: Double
+
+    public static let defaultTopIntensity = 0.7
 
     public init(
         stockID: String = FilmStockCatalog.defaultStock.id,
@@ -221,7 +227,9 @@ public struct EditRecipe: Codable, Equatable, Sendable {
         straighten: Double = 0,
         frameID: String = PostcardFrameStyle.none.rawValue,
         note: String = "",
-        back: PostcardBack = PostcardBack()
+        back: PostcardBack = PostcardBack(),
+        topStockID: String? = nil,
+        topIntensity: Double = EditRecipe.defaultTopIntensity
     ) {
         self.stockID = stockID
         self.intensity = min(1, max(0, intensity))
@@ -232,6 +240,8 @@ public struct EditRecipe: Codable, Equatable, Sendable {
         self.frameID = frameID
         self.note = PostcardNote.clamp(note)
         self.back = back
+        self.topStockID = topStockID.flatMap { FilmStockCatalog.stock(for: $0)?.id }
+        self.topIntensity = min(1, max(0, topIntensity))
     }
 
     /// Drafts saved by earlier versions lack newer keys; every field falls
@@ -247,7 +257,9 @@ public struct EditRecipe: Codable, Equatable, Sendable {
             straighten: try container.decodeIfPresent(Double.self, forKey: .straighten) ?? 0,
             frameID: try container.decodeIfPresent(String.self, forKey: .frameID) ?? PostcardFrameStyle.none.rawValue,
             note: try container.decodeIfPresent(String.self, forKey: .note) ?? "",
-            back: try container.decodeIfPresent(PostcardBack.self, forKey: .back) ?? PostcardBack()
+            back: try container.decodeIfPresent(PostcardBack.self, forKey: .back) ?? PostcardBack(),
+            topStockID: try container.decodeIfPresent(String.self, forKey: .topStockID),
+            topIntensity: try container.decodeIfPresent(Double.self, forKey: .topIntensity) ?? EditRecipe.defaultTopIntensity
         )
     }
 
@@ -259,6 +271,10 @@ public struct EditRecipe: Codable, Equatable, Sendable {
     }
 
     public var stock: FilmStock { FilmStockCatalog.resolve(stockID) }
+    /// The film laid on top of `stock`, if any.
+    public var topStock: FilmStock? { topStockID.flatMap(FilmStockCatalog.stock(for:)) }
+    /// Every film in the recipe, base first.
+    public var stocks: [FilmStock] { [stock] + [topStock].compactMap { $0 } }
     public var frameStyle: PostcardFrameStyle { PostcardFrameStyle(rawValue: frameID) ?? .none }
 }
 

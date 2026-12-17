@@ -1,8 +1,9 @@
 import XCTest
 
-/// End-to-end passes through the 3.1 interface using real interactions
-/// (system photo picker, gestures, sheets, relaunches) rather than debug
-/// routes alone.
+/// End-to-end passes through the 3.2 camera-first interface using real
+/// interactions (system photo picker, gestures, sheets, relaunches) rather
+/// than debug routes alone. `-cameraDemo` stands in for the camera, which the
+/// Simulator does not have.
 final class TumbleRevampSmokeUITests: XCTestCase {
     @MainActor private var springboard: XCUIApplication {
         XCUIApplication(bundleIdentifier: "com.apple.springboard")
@@ -29,12 +30,51 @@ final class TumbleRevampSmokeUITests: XCTestCase {
         photo.tap()
     }
 
+    /// The camera is the first screen; its shutter is the landmark.
     @MainActor
-    private func waitForStudio(_ app: XCUIApplication) {
-        XCTAssertTrue(app.buttons["Next"].waitForExistence(timeout: 15), "Studio did not open")
+    private func waitForCamera(_ app: XCUIApplication, timeout: TimeInterval = 10) {
+        XCTAssertTrue(app.buttons["Take photo"].waitForExistence(timeout: timeout), "The camera is not showing")
+    }
+
+    /// A print comes out of the slot, develops, and opens in Finish by itself.
+    @MainActor
+    private func waitForFinish(_ app: XCUIApplication) {
+        XCTAssertTrue(app.buttons["Adjust"].waitForExistence(timeout: 15), "Finish did not open")
+        XCTAssertTrue(app.staticTexts["Finish"].exists)
+    }
+
+    /// Adjust is Studio opened from Finish: Done instead of Next.
+    @MainActor
+    private func waitForAdjust(_ app: XCUIApplication) {
+        let done = app.buttons["Done"]
+        XCTAssertTrue(done.waitForExistence(timeout: 15), "Adjust did not open")
         let enabled = NSPredicate(format: "isEnabled == true")
-        expectation(for: enabled, evaluatedWith: app.buttons["Next"])
+        expectation(for: enabled, evaluatedWith: done)
         waitForExpectations(timeout: 15)
+    }
+
+    @MainActor
+    private func save(in app: XCUIApplication) {
+        let save = app.buttons["Save"]
+        XCTAssertTrue(save.waitForExistence(timeout: 15))
+        save.tap()
+        // The confirmation is brief, so only answer a permission alert if one
+        // is actually up, then watch for the confirmation.
+        let saved = app.staticTexts["Saved to Photos"]
+        if !saved.waitForExistence(timeout: 2), springboard.alerts.firstMatch.exists {
+            allowPhotosIfAsked()
+        }
+        XCTAssertTrue(saved.exists || saved.waitForExistence(timeout: 8), "No save confirmation")
+    }
+
+    /// ✕ in Finish asks before throwing an unshared, unsaved print away.
+    @MainActor
+    private func throwPrintAway(_ app: XCUIApplication) {
+        app.buttons["Back to camera"].tap()
+        let alert = app.alerts["Throw this print away?"]
+        XCTAssertTrue(alert.waitForExistence(timeout: 5), "Closing did not ask first")
+        alert.buttons["Throw away"].tap()
+        waitForCamera(app)
     }
 
     /// Horizontal SwiftUI strips are not scrolled automatically by XCUITest.
@@ -67,26 +107,27 @@ final class TumbleRevampSmokeUITests: XCTestCase {
         }
     }
 
-    // MARK: Library → Studio → Crop → Finish → Save
+    // MARK: Library → Adjust → Finish → Save
 
     @MainActor
-    func testLibraryPhotoThroughStudioCropAndSave() {
-        let app = launch(["-skipOnboard", "-clearDraft"])
-        XCTAssertTrue(app.buttons["Choose a Photo"].waitForExistence(timeout: 8))
-        app.buttons["Choose a Photo"].tap()
+    func testLibraryPhotoOpensInAdjustThroughFinishAndSave() {
+        let app = launch(["-skipOnboard", "-clearDraft", "-cameraDemo"])
+        waitForCamera(app)
+        app.buttons["Library"].tap()
         pickFirstLibraryPhoto(in: app)
-        waitForStudio(app)
+        // A library photo is not printed: it opens straight in Adjust.
+        waitForAdjust(app)
+        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Your print is'")).firstMatch.exists)
 
         // Pick a free Core film, then open and cancel the amount panel.
         app.buttons["Core"].tap()
-        let everyday = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Everyday'")).firstMatch
+        // Film thumbnails are labelled "Name. Blurb".
+        let everyday = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Everyday. '")).firstMatch
         XCTAssertTrue(everyday.waitForExistence(timeout: 5))
         // Film thumbnails are labelled "Name. Blurb".
         let strip = app.buttons.matching(NSPredicate(format: "label CONTAINS '. '"))
         reveal(everyday, inStripOf: strip)
-        // The last-used film persists between runs, so it may already be
-        // selected; the first tap selects, a tap on the selected film opens
-        // the amount panel.
+        // The first tap selects, a tap on the selected film opens the amount panel.
         if !everyday.isSelected { everyday.tap() }
         XCTAssertTrue(everyday.isSelected)
         everyday.tap()
@@ -127,91 +168,121 @@ final class TumbleRevampSmokeUITests: XCTestCase {
         app.buttons["Free"].tap()
         XCTAssertTrue(app.buttons["Free"].isSelected)
 
-        // Back to Film, on to Finish, save as a photo.
-        app.buttons["Film"].tap()
-        app.buttons["Next"].tap()
-        XCTAssertTrue(app.staticTexts["Finish"].waitForExistence(timeout: 8))
-        let save = app.buttons["Save"]
-        XCTAssertTrue(save.waitForExistence(timeout: 8))
-        save.tap()
-        // The confirmation is brief, so only answer a permission alert if one
-        // is actually up, then watch for the confirmation.
-        let saved = app.staticTexts["Saved to Photos"]
-        if !saved.waitForExistence(timeout: 2), springboard.alerts.firstMatch.exists {
-            allowPhotosIfAsked()
-        }
-        XCTAssertTrue(saved.exists || saved.waitForExistence(timeout: 8), "No save confirmation")
+        // Done returns to Finish; save as a photo.
+        app.buttons["Done"].tap()
+        waitForFinish(app)
+        save(in: app)
 
-        // Back on Home with the draft cleared.
-        XCTAssertTrue(app.buttons["Choose a Photo"].waitForExistence(timeout: 10))
-        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Continue your edit'")).firstMatch.exists)
+        // Saving is the last step: back on the camera, and the edit is gone
+        // rather than reopening on the next launch.
+        waitForCamera(app)
+        XCTAssertFalse(app.buttons["Adjust"].exists)
     }
 
-    // MARK: Home
+    // MARK: Camera
 
     @MainActor
-    func testHomeScrollsFromTheHeroAndFilmCardOpensPicker() {
-        let app = launch(["-skipOnboard", "-clearDraft"])
-        XCTAssertTrue(app.buttons["Choose a Photo"].waitForExistence(timeout: 8))
-        let postcard = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'A signature finish'")).firstMatch
-        XCTAssertTrue(postcard.exists)
+    func testShutterEjectsAPrintAndClosingAsksBeforeThrowingItAway() {
+        let app = launch(["-skipOnboard", "-clearDraft", "-cameraDemo"])
+        waitForCamera(app)
+        app.buttons["Take photo"].tap()
 
-        // A horizontal drag on the before/after hero moves its divider...
-        let hero = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Example photo'")).firstMatch
-        XCTAssertTrue(hero.exists)
-        let splitBefore = hero.value as? String
-        hero.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-            .press(forDuration: 0.05, thenDragTo: hero.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0.5)))
-        XCTAssertNotEqual(hero.value as? String, splitBefore, "Dragging the hero did not move its divider")
+        // The print develops in the slot, then Finish opens by itself.
+        let developing = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Your print is'")).firstMatch
+        XCTAssertTrue(developing.waitForExistence(timeout: 8), "No print came out of the slot")
+        waitForFinish(app)
 
-        // ...and a vertical swipe that starts on it must scroll.
-        let start = hero.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.85))
-        start.press(forDuration: 0.01, thenDragTo: hero.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: -0.6)))
-        XCTAssertLessThan(app.buttons["Choose a Photo"].frame.minY, 300, "Home did not scroll from the hero")
+        // ✕ asks first; Keep editing stays in Finish.
+        app.buttons["Back to camera"].tap()
+        let alert = app.alerts["Throw this print away?"]
+        XCTAssertTrue(alert.waitForExistence(timeout: 5))
+        alert.buttons["Keep editing"].tap()
+        XCTAssertTrue(app.buttons["Adjust"].waitForExistence(timeout: 3))
 
-        // Each film card opens the picker.
-        let silver = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Silver'")).firstMatch
+        // Throw away returns to an empty camera; nothing comes back out.
+        throwPrintAway(app)
+        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Your print is'")).firstMatch.exists)
+        XCTAssertFalse(app.buttons["Adjust"].exists)
+    }
+
+    @MainActor
+    func testFilmShelfLoadsAFreeFilmAndLocksCompleteFilms() {
+        let app = launch(["-skipOnboard", "-clearDraft", "-cameraDemo"])
+        waitForCamera(app)
+        let filmButton = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Film, '")).firstMatch
+        XCTAssertTrue(filmButton.exists)
+
+        // Loading a free film closes the shelf and shows on the Film button.
+        filmButton.tap()
+        XCTAssertTrue(app.staticTexts["Load a film"].waitForExistence(timeout: 5))
+        let everyday = app.buttons["Everyday"]
+        XCTAssertTrue(everyday.waitForExistence(timeout: 5))
+        everyday.tap()
+        waitForCamera(app)
+        XCTAssertTrue(app.buttons["Film, Everyday loaded"].waitForExistence(timeout: 5))
+
+        // The loaded box is marked; a Complete film opens the paywall instead.
+        app.buttons["Film, Everyday loaded"].tap()
+        XCTAssertTrue(app.buttons["Everyday"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Everyday"].isSelected)
+        let disposable = app.buttons["Disposable"]
+        XCTAssertEqual(disposable.value as? String, "Needs Tumble Complete")
+        disposable.tap()
+        XCTAssertTrue(app.staticTexts["Tumble Complete"].waitForExistence(timeout: 5), "A Complete film did not open the paywall")
+        app.buttons["Close"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Load a film"].waitForExistence(timeout: 5))
+        app.buttons["Close"].firstMatch.tap()
+        waitForCamera(app)
+        XCTAssertTrue(app.buttons["Film, Everyday loaded"].exists, "A locked film was loaded")
+    }
+
+    @MainActor
+    func testFilmOnTopIsKeptAndGatesCompleteFilms() {
+        let app = launch(["-skipOnboard", "-clearDraft", "-studioDemo", "-demoStock", "everyday"])
+        waitForAdjust(app)
+        XCTAssertTrue(app.buttons["Base film, Everyday"].exists)
+
+        // Lay a free film over the base.
+        app.buttons["Add a film on top"].tap()
+        app.buttons["Core"].tap()
+        let warm = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Warm Archive. '")).firstMatch
+        XCTAssertTrue(warm.waitForExistence(timeout: 5))
+        warm.tap()
+        XCTAssertTrue(app.buttons["Film on top, Warm Archive"].waitForExistence(timeout: 3))
+        XCTAssertTrue(warm.isSelected)
+        XCTAssertTrue(app.buttons["Base film, Everyday"].exists, "The base film changed")
+
+        // It survives Done and reopening Adjust; both films are free, so no gate.
+        app.buttons["Done"].tap()
+        waitForFinish(app)
+        XCTAssertFalse(app.buttons["Unlock to Save"].exists)
+        app.buttons["Adjust"].tap()
+        waitForAdjust(app)
+        XCTAssertTrue(app.buttons["Film on top, Warm Archive"].exists)
+
+        // A Complete film on top gates the export, like a Complete base film.
+        app.buttons["Film on top, Warm Archive"].tap()
+        app.buttons["Darkroom"].tap()
+        let silver = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Silver. '")).firstMatch
         XCTAssertTrue(silver.waitForExistence(timeout: 5))
-        let cards = app.buttons.matching(NSPredicate(
-            format: "label BEGINSWITH 'Faded Instant' OR label BEGINSWITH 'Disposable' OR label BEGINSWITH 'Silver' OR label BEGINSWITH 'Golden Hour'"
-        ))
-        reveal(silver, inStripOf: cards)
         silver.tap()
-        XCTAssertTrue(app.images.matching(identifier: "PXGGridLayout-Info").firstMatch.waitForExistence(timeout: 10))
-        pickFirstLibraryPhoto(in: app)
-        waitForStudio(app)
-        let silverThumb = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Silver'")).firstMatch
-        XCTAssertTrue(silverThumb.waitForExistence(timeout: 5))
-        XCTAssertTrue(silverThumb.isSelected, "Film card did not carry its film into Studio")
-    }
+        XCTAssertTrue(app.buttons["Film on top, Silver"].waitForExistence(timeout: 3))
+        app.buttons["Done"].tap()
+        waitForFinish(app)
+        XCTAssertTrue(app.buttons["Unlock to Save"].waitForExistence(timeout: 5), "A Complete film on top was not gated")
 
-    @MainActor
-    func testPostcardCardStartsInPostcardFinish() {
-        let app = launch(["-skipOnboard", "-clearDraft"])
-        let postcard = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'A signature finish'")).firstMatch
-        XCTAssertTrue(postcard.waitForExistence(timeout: 8))
-        app.swipeUp()
-        postcard.tap()
-        pickFirstLibraryPhoto(in: app)
-        waitForStudio(app)
-        app.buttons["Next"].tap()
-        XCTAssertTrue(app.buttons["Classic Instant"].waitForExistence(timeout: 8))
-        XCTAssertTrue(app.buttons["Postcard"].isSelected)
+        // Removing it brings back the free export.
+        app.buttons["Adjust"].tap()
+        waitForAdjust(app)
+        app.buttons["Remove Silver from on top"].tap()
+        XCTAssertTrue(app.buttons["Add a film on top"].waitForExistence(timeout: 3))
+        app.buttons["Done"].tap()
+        waitForFinish(app)
+        XCTAssertTrue(app.buttons["Save"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Unlock to Save"].exists)
     }
 
     // MARK: Drafts
-
-    @MainActor
-    func testDiscardReturnsHomeWithoutADraft() {
-        let app = launch(["-skipOnboard", "-clearDraft", "-studioDemo", "-demoStock", "fadedInstant"])
-        waitForStudio(app)
-        app.buttons["Cancel editing"].tap()
-        let discard = app.buttons["Discard draft"]
-        XCTAssertTrue(discard.waitForExistence(timeout: 3))
-        discard.tap()
-        XCTAssertTrue(app.buttons["Choose a Photo"].waitForExistence(timeout: 8))
-        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Continue your edit'")).firstMatch.exists)
-    }
 
     @MainActor
     func testDraftSurvivesRelaunchWithCropAndStraighten() {
@@ -219,20 +290,58 @@ final class TumbleRevampSmokeUITests: XCTestCase {
             "-skipOnboard", "-clearDraft", "-studioDemo", "-demoStock", "silver",
             "-demoCrop", "portrait", "-demoStraighten", "6",
         ])
-        waitForStudio(app)
+        waitForAdjust(app)
         sleep(1) // let the debounced draft write land
         app.terminate()
 
-        app = launch(["-skipOnboard"])
-        let resume = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Continue your edit'")).firstMatch
-        XCTAssertTrue(resume.waitForExistence(timeout: 8), "Draft was not offered after relaunch")
-        XCTAssertTrue(resume.label.contains("Silver"))
-        resume.tap()
-        waitForStudio(app)
+        // An edit left open when the app closed reopens straight into Finish.
+        app = launch(["-skipOnboard", "-cameraDemo"])
+        waitForFinish(app)
+        app.buttons["Adjust"].tap()
+        waitForAdjust(app)
         app.buttons["Crop"].tap()
         XCTAssertTrue(app.buttons["4 by 5"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["4 by 5"].isSelected)
         XCTAssertEqual(app.descendants(matching: .any)["Straighten"].firstMatch.value as? String, "6°")
+    }
+
+    @MainActor
+    func testLibraryPhotoClosedFromAdjustAsksFirst() {
+        let app = launch(["-skipOnboard", "-clearDraft", "-cameraDemo"])
+        waitForCamera(app)
+        app.buttons["Library"].tap()
+        pickFirstLibraryPhoto(in: app)
+        waitForAdjust(app)
+
+        // Adjust is the first screen, so ✕ has nothing to go back to: it asks.
+        app.buttons["Cancel adjustments"].tap()
+        let alert = app.alerts["Throw this print away?"]
+        XCTAssertTrue(alert.waitForExistence(timeout: 5), "Closing did not ask first")
+        alert.buttons["Keep editing"].tap()
+        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 3))
+        app.buttons["Cancel adjustments"].tap()
+        XCTAssertTrue(alert.waitForExistence(timeout: 5))
+        alert.buttons["Throw away"].tap()
+        waitForCamera(app)
+        XCTAssertFalse(app.buttons["Done"].exists)
+    }
+
+    @MainActor
+    func testCancellingAdjustKeepsTheRecipe() {
+        let app = launch(["-skipOnboard", "-clearDraft", "-finishDemo", "-demoStock", "fadedInstant", "-demoCrop", "portrait"])
+        waitForFinish(app)
+        app.buttons["Adjust"].tap()
+        waitForAdjust(app)
+        app.buttons["Crop"].tap()
+        XCTAssertTrue(app.buttons["Square"].waitForExistence(timeout: 5))
+        app.buttons["Square"].tap()
+        app.buttons["Cancel adjustments"].tap()
+        waitForFinish(app)
+        app.buttons["Adjust"].tap()
+        waitForAdjust(app)
+        app.buttons["Crop"].tap()
+        XCTAssertTrue(app.buttons["4 by 5"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["4 by 5"].isSelected, "Cancel kept the adjustment")
     }
 
     // MARK: Finish
@@ -252,7 +361,7 @@ final class TumbleRevampSmokeUITests: XCTestCase {
         XCTAssertTrue(note.exists)
         note.tap()
         note.typeText("Hello from Lisbon\n")
-        XCTAssertTrue(app.staticTexts["17/60"].waitForExistence(timeout: 3) || app.otherElements["Postcard style preview"].exists)
+        XCTAssertTrue(app.descendants(matching: .any)["Postcard style preview"].waitForExistence(timeout: 3))
 
         app.buttons["Photo"].tap()
         XCTAssertFalse(app.buttons["Classic Instant"].exists)
@@ -266,8 +375,7 @@ final class TumbleRevampSmokeUITests: XCTestCase {
         if close.exists { close.tap() } else { app.swipeDown() }
         XCTAssertTrue(app.staticTexts["Finish"].waitForExistence(timeout: 5))
 
-        app.buttons["Back to Studio"].tap()
-        waitForStudio(app)
+        throwPrintAway(app)
     }
 
     @MainActor
@@ -289,7 +397,7 @@ final class TumbleRevampSmokeUITests: XCTestCase {
 
     @MainActor
     func testSettingsAccountAndPaywallRoundTrip() {
-        let app = launch(["-skipOnboard", "-clearDraft", "-previewFreeSettings"])
+        let app = launch(["-skipOnboard", "-clearDraft", "-cameraDemo", "-previewFreeSettings"])
         XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 8))
         app.buttons["Settings"].tap()
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
@@ -309,24 +417,17 @@ final class TumbleRevampSmokeUITests: XCTestCase {
         }
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
         app.navigationBars["Settings"].buttons["Done"].tap()
-        XCTAssertTrue(app.buttons["Choose a Photo"].waitForExistence(timeout: 5))
+        waitForCamera(app, timeout: 5)
     }
 
     @MainActor
-    func testFinishedPhotoLandsInDrawerAndReopensInStudio() {
-        let app = launch(["-skipOnboard", "-clearDraft", "-finishDemo", "-demoStock", "fadedInstant"])
-        let save = app.buttons["Save"]
-        XCTAssertTrue(save.waitForExistence(timeout: 15))
-        save.tap()
-        let saved = app.staticTexts["Saved to Photos"]
-        if !saved.waitForExistence(timeout: 2), springboard.alerts.firstMatch.exists {
-            allowPhotosIfAsked()
-        }
-        XCTAssertTrue(saved.exists || saved.waitForExistence(timeout: 8), "No save confirmation")
+    func testFinishedPhotoLandsInDrawerAndReopensInFinish() {
+        let app = launch(["-skipOnboard", "-clearDraft", "-cameraDemo", "-finishDemo", "-demoStock", "fadedInstant"])
+        waitForFinish(app)
+        save(in: app)
 
-        let drawerCard = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Your Drawer'")).firstMatch
-        XCTAssertTrue(drawerCard.waitForExistence(timeout: 10), "Home does not show the Drawer after a save")
-        drawerCard.tap()
+        waitForCamera(app)
+        app.buttons["Drawer"].tap()
 
         // Newest first, so the first finished photo is the one just saved.
         let print = app.buttons.matching(NSPredicate(format: "label CONTAINS ' photo, '")).firstMatch
@@ -335,22 +436,17 @@ final class TumbleRevampSmokeUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Save to Photos"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["Share"].exists)
         app.buttons["Edit Again"].tap()
-        waitForStudio(app)
+        waitForFinish(app)
     }
 
     @MainActor
     func testSavedPostcardIsFiledAsAPostcard() {
         let app = launch([
-            "-skipOnboard", "-clearDraft", "-finishDemo", "-demoStock", "fadedInstant",
+            "-skipOnboard", "-clearDraft", "-cameraDemo", "-finishDemo", "-demoStock", "fadedInstant",
             "-demoFrame", "classicInstant", "-demoNote", "Lisbon, again",
         ])
-        let save = app.buttons["Save"]
-        XCTAssertTrue(save.waitForExistence(timeout: 15))
-        save.tap()
-        let saved = app.staticTexts["Saved to Photos"]
-        if !saved.waitForExistence(timeout: 2), springboard.alerts.firstMatch.exists {
-            allowPhotosIfAsked()
-        }
+        waitForFinish(app)
+        save(in: app)
         XCTAssertTrue(app.buttons["Drawer"].waitForExistence(timeout: 10))
         app.buttons["Drawer"].tap()
         let postcard = app.buttons.matching(NSPredicate(format: "label CONTAINS ' postcard, '")).firstMatch
@@ -359,18 +455,18 @@ final class TumbleRevampSmokeUITests: XCTestCase {
 
     @MainActor
     func testRollPrintsStayInTheDrawer() {
-        let app = launch(["-skipOnboard", "-clearDraft", "-seed", "-count", "3"])
+        let app = launch(["-skipOnboard", "-clearDraft", "-cameraDemo", "-seed", "-count", "3"])
         XCTAssertTrue(app.buttons["Drawer"].waitForExistence(timeout: 8))
         app.buttons["Drawer"].tap()
         XCTAssertTrue(app.staticTexts["From the roll"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.staticTexts["Nothing in your Drawer yet"].exists)
         app.buttons["Close Drawer"].tap()
-        XCTAssertTrue(app.buttons["Choose a Photo"].waitForExistence(timeout: 5))
+        waitForCamera(app, timeout: 5)
     }
 
     @MainActor
     func testReplayIntroductionFromSettings() {
-        let app = launch(["-skipOnboard", "-clearDraft"])
+        let app = launch(["-skipOnboard", "-clearDraft", "-cameraDemo"])
         XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 8))
         app.buttons["Settings"].tap()
         let replay = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Try the introduction again'")).firstMatch
@@ -383,36 +479,23 @@ final class TumbleRevampSmokeUITests: XCTestCase {
         app.buttons["Compare Original"].tap()
         XCTAssertTrue(app.buttons["Show Film"].waitForExistence(timeout: 3))
         app.buttons["Start with my photo"].tap()
+        // The analytics question only appears where consent is required.
         let notNow = app.buttons["Not now"]
-        XCTAssertTrue(notNow.waitForExistence(timeout: 5))
-        notNow.tap()
-        XCTAssertTrue(app.buttons["Choose a Photo"].waitForExistence(timeout: 8))
+        if notNow.waitForExistence(timeout: 3) { notNow.tap() }
+        waitForCamera(app)
     }
 
     @MainActor
-    func testUpgradingUserSeesWhatsNewThenHome() {
+    func testUpgradingUserSeesWhatsNewThenCamera() {
         // Launch-argument defaults override the app's own writes, so this
         // checks the screen and its action rather than the following launch.
-        let app = launch(["-tumble.hasOnboarded", "YES", "-tumble.v3.1.hasIntroduced", "NO", "-clearDraft"])
-        XCTAssertTrue(app.staticTexts["Tumble is now a Studio"].waitForExistence(timeout: 8))
-        XCTAssertTrue(app.staticTexts["Crop and straighten right on the photo"].exists)
-        XCTAssertTrue(app.buttons["Enter the Studio"].isHittable)
-        app.buttons["Enter the Studio"].tap()
-    }
-
-    @MainActor
-    func testCameraOpensAndCloses() {
-        let app = launch(["-skipOnboard", "-clearDraft"])
-        XCTAssertTrue(app.buttons["Take a Photo"].waitForExistence(timeout: 8))
-        app.buttons["Take a Photo"].tap()
-        for label in ["Allow", "OK", "Don’t Allow", "Don't Allow"] {
-            let button = springboard.buttons[label]
-            if button.waitForExistence(timeout: 2) { button.tap(); break }
-        }
-        let close = app.buttons["Close camera"]
-        XCTAssertTrue(close.waitForExistence(timeout: 8))
-        XCTAssertTrue(app.buttons["Take photo"].exists)
-        close.tap()
-        XCTAssertTrue(app.buttons["Choose a Photo"].waitForExistence(timeout: 8))
+        let app = launch([
+            "-tumble.hasOnboarded", "YES", "-tumble.v3.1.hasIntroduced", "YES",
+            "-tumble.v3.2.hasIntroducedCamera", "NO", "-clearDraft",
+        ])
+        XCTAssertTrue(app.staticTexts["Tumble is a camera"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.staticTexts["Load any film from the shelf"].exists)
+        XCTAssertTrue(app.buttons["Open the camera"].isHittable)
+        app.buttons["Open the camera"].tap()
     }
 }

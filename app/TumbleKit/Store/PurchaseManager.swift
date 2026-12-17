@@ -117,6 +117,11 @@ public final class PurchaseManager {
         accessState.unlocks(stock)
     }
 
+    /// Whether every film in a recipe, the top film included, is unlocked.
+    public func isUnlocked(_ recipe: EditRecipe) -> Bool {
+        recipe.stocks.allSatisfy(isUnlocked)
+    }
+
     @discardableResult
     public func purchase(_ product: Product) async -> PurchaseOutcome {
         do {

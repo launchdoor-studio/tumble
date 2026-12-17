@@ -30,6 +30,7 @@ struct TumbleApp: App {
     @AppStorage("tumble.hasOnboarded") private var legacyOnboarded = false
     @AppStorage("tumble.v3.hasIntroduced") private var hasIntroducedV3 = false
     @AppStorage("tumble.v3.1.hasIntroduced") private var hasIntroducedStudio = false
+    @AppStorage("tumble.v3.2.hasIntroducedCamera") private var hasIntroducedCamera = false
 
     private let container: ModelContainer = {
         do { return try PhotoStore.makeContainer() }
@@ -49,23 +50,34 @@ struct TumbleApp: App {
             Group {
                 if forceIntroduction {
                     TumbleThreeOnboarding {}
-                } else if hasIntroducedStudio || skipOnboarding {
-                    StudioHomeView()
-                } else if legacyOnboarded || hasIntroducedV3 {
+                        .preferredColorScheme(.dark)
+                } else if hasIntroducedCamera || skipOnboarding {
+                    // The cream camera body is a light surface; every screen
+                    // it presents sets dark again.
+                    InstantCameraView()
+                        .preferredColorScheme(.light)
+                } else if legacyOnboarded || hasIntroducedV3 || hasIntroducedStudio {
                     TumbleChangedView {
-                        withAnimation(.easeInOut(duration: 0.35)) { hasIntroducedStudio = true }
+                        withAnimation(.easeInOut(duration: 0.35)) {
+                            hasIntroducedStudio = true
+                            hasIntroducedCamera = true
+                        }
                     }
+                    .preferredColorScheme(.dark)
                 } else {
                     TumbleThreeOnboarding {
                         legacyOnboarded = true
                         hasIntroducedV3 = true
-                        withAnimation(.easeInOut(duration: 0.35)) { hasIntroducedStudio = true }
+                        withAnimation(.easeInOut(duration: 0.35)) {
+                            hasIntroducedStudio = true
+                            hasIntroducedCamera = true
+                        }
                     }
+                    .preferredColorScheme(.dark)
                     .transition(.opacity)
                 }
             }
             .environment(app)
-            .preferredColorScheme(.dark)
             .task {
                 // The App Store country decides whether anonymous analytics
                 // is on by default (consent is required in the EU/EEA/UK/CH).

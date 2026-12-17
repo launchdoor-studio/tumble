@@ -1,13 +1,49 @@
+// Tumble 3.2: the camera is the first screen.
+//
+// A plan's launch step can't pass launch arguments, so start the app first
+// with the debug camera stand-in (the Simulator has no camera), then run:
+//
+//   xcrun simctl terminate booted com.tumble.app
+//   xcrun simctl launch booted com.tumble.app -skipOnboard -clearDraft -cameraDemo \
+//     -demoImage 05-coastal-drive.png
+//   asc screenshots run --plan .asc/screenshots.json
+//
+// -demoImage names a photo copied into the app's Documents folder. Without it,
+// -cameraDemo uses the bundled coastal drive sample.
 {
   "version": 1,
   "app": {
     "bundle_id": "com.tumble.app",
     "udid": "booted",
-    "output_dir": "./screenshots/3.1/raw"
+    "output_dir": "./screenshots/3.2/raw"
+  },
+  "defaults": {
+    "status_bar": "screenshot"
   },
   "steps": [
-    { "action": "launch" },
-    { "action": "wait_for", "label": "Choose a Photo", "timeout_ms": 8000 },
-    { "action": "screenshot", "name": "03-home" }
+    { "action": "wait_for", "label": "Take photo", "timeout_ms": 10000 },
+    { "action": "wait", "duration_ms": 1200 },
+    { "action": "screenshot", "name": "01-camera" },
+
+    { "action": "tap", "id": "camera.film" },
+    { "action": "wait_for", "label": "Load a film", "timeout_ms": 5000 },
+    { "action": "wait", "duration_ms": 1500 },
+    { "action": "screenshot", "name": "02-film-shelf" },
+
+    { "action": "tap", "label": "Warm Archive" },
+    { "action": "wait_for", "label": "Take photo", "timeout_ms": 5000 },
+    { "action": "wait", "duration_ms": 1200 },
+    { "action": "tap", "label": "Take photo" },
+    { "action": "wait", "duration_ms": 2400 },
+    { "action": "screenshot", "name": "03-print-develops" },
+
+    { "action": "wait_for", "label": "Adjust", "timeout_ms": 10000 },
+    { "action": "tap", "label": "Postcard" },
+    { "action": "wait", "duration_ms": 1500 },
+    { "action": "screenshot", "name": "04-postcard" },
+
+    { "action": "tap", "id": "Turn postcard over" },
+    { "action": "wait", "duration_ms": 1500 },
+    { "action": "screenshot", "name": "05-postcard-back" }
   ]
 }

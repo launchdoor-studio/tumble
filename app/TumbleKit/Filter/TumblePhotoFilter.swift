@@ -117,9 +117,8 @@ public enum TumblePhotoFilter {
     ) -> Data? {
         guard let input = CIImage(data: imageData, options: [.applyOrientationProperty: true]) else { return nil }
         let prepared = prepare(input, recipe: recipe)
-        let graded = applyGrade(recipe.stock.grade, to: prepared, capturedAt: capturedAt)
-        let blended = dissolve(original: prepared, graded: graded, amount: recipe.intensity)
-        return encode(downscaled(blended, maxDimension: maxDimension), quality: compressionQuality)
+        let filmed = applyFilms(of: recipe, to: prepared, capturedAt: capturedAt)
+        return encode(downscaled(filmed, maxDimension: maxDimension), quality: compressionQuality)
     }
 
     public static func renderEditedPreview(
@@ -130,14 +129,23 @@ public enum TumblePhotoFilter {
     ) -> UIImage? {
         guard let input = CIImage(data: imageData, options: [.applyOrientationProperty: true]) else { return nil }
         let prepared = prepare(input, recipe: recipe)
-        let graded = applyGrade(recipe.stock.grade, to: prepared, capturedAt: capturedAt)
         let output = downscaled(
-            dissolve(original: prepared, graded: graded, amount: recipe.intensity),
+            applyFilms(of: recipe, to: prepared, capturedAt: capturedAt),
             maxDimension: maxDimension
         )
         let extent = output.extent.integral
         guard !extent.isEmpty, let image = context.createCGImage(output, from: extent) else { return nil }
         return UIImage(cgImage: image)
+    }
+
+    /// The recipe's base film blended over the photo, then its top film, if
+    /// any, blended over that result.
+    static func applyFilms(of recipe: EditRecipe, to prepared: CIImage, capturedAt: Date) -> CIImage {
+        let graded = applyGrade(recipe.stock.grade, to: prepared, capturedAt: capturedAt)
+        let base = dissolve(original: prepared, graded: graded, amount: recipe.intensity)
+        guard let top = recipe.topStock, recipe.topIntensity > 0 else { return base }
+        let layered = applyGrade(top.grade, to: base, capturedAt: capturedAt)
+        return dissolve(original: base, graded: layered, amount: recipe.topIntensity)
     }
 
     public static func renderLivePreview(

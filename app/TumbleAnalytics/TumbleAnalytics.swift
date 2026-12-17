@@ -18,6 +18,7 @@ public enum AnalyticsScreen: String, Sendable, CaseIterable {
     case onboardingPremium = "onboarding_premium"
     case drawer
     case camera
+    case filmShelf = "film_shelf"
     case develop
     case printDetail = "print_detail"
     case postcardStudio = "postcard_studio"
@@ -29,11 +30,18 @@ public enum AnalyticsScreen: String, Sendable, CaseIterable {
 
 public enum AnalyticsEvent: Sendable {
     case homeViewed
+    /// The instant camera, the first screen since 3.2.
+    case cameraViewed(permission: String)
+    case filmShelfOpened(loadedFilmStockID: String)
+    /// Finish's Adjust button, which opens crop and strength.
+    case adjustOpened
     case homeEntrySelected(entryPoint: String, filmStockID: String?, intendedFormat: String?)
     case sourceSelected(source: String)
     case sourcePreparationFinished(source: String, outcome: String, reason: String?)
     case studioOpened(source: String, initialFilmStockID: String)
     case filmPreviewed(filmStockID: String, packID: String, premium: Bool)
+    /// A second film laid over the base film in Adjust.
+    case filmLayerAdded(baseFilmStockID: String, topFilmStockID: String, premium: Bool)
     case originalComparisonUsed
     case finishOpened(filmStockID: String, premium: Bool)
     case finishFormatSelected(format: String)
@@ -64,11 +72,15 @@ public enum AnalyticsEvent: Sendable {
     public var name: String {
         switch self {
         case .homeViewed: "home_viewed"
+        case .cameraViewed: "camera_viewed"
+        case .filmShelfOpened: "film_shelf_opened"
+        case .adjustOpened: "adjust_opened"
         case .homeEntrySelected: "home_entry_selected"
         case .sourceSelected: "source_selected"
         case .sourcePreparationFinished: "source_preparation_finished"
         case .studioOpened: "studio_opened"
         case .filmPreviewed: "film_previewed"
+        case .filmLayerAdded: "film_layer_added"
         case .originalComparisonUsed: "original_comparison_used"
         case .finishOpened: "finish_opened"
         case .finishFormatSelected: "finish_format_selected"
@@ -102,6 +114,12 @@ public enum AnalyticsEvent: Sendable {
         switch self {
         case .homeViewed:
             [:]
+        case .cameraViewed(let permission):
+            ["permission": permission]
+        case .filmShelfOpened(let loadedFilmStockID):
+            ["loaded_film_stock_id": loadedFilmStockID]
+        case .adjustOpened:
+            [:]
         case .homeEntrySelected(let entryPoint, let filmStockID, let intendedFormat):
             compact([
                 "entry_point": entryPoint,
@@ -116,6 +134,8 @@ public enum AnalyticsEvent: Sendable {
             ["source": source, "initial_film_stock_id": initialFilmStockID]
         case .filmPreviewed(let filmStockID, let packID, let premium):
             ["film_stock_id": filmStockID, "pack_id": packID, "premium": premium]
+        case .filmLayerAdded(let baseFilmStockID, let topFilmStockID, let premium):
+            ["base_film_stock_id": baseFilmStockID, "top_film_stock_id": topFilmStockID, "premium": premium]
         case .originalComparisonUsed:
             [:]
         case .finishOpened(let filmStockID, let premium):
