@@ -524,6 +524,10 @@ struct InstantCameraView: View {
             if !reduceMotion { await motorWhirr() }
             try? await Task.sleep(for: .milliseconds(reduceMotion ? 1600 : 2700))
             guard !Task.isCancelled else { return }
+#if DEBUG
+            // Screenshot scaffolding: leave the developed print in the slot.
+            if ProcessInfo.processInfo.arguments.contains("-ejectHold") { return }
+#endif
             openEjected()
         }
     }
@@ -671,6 +675,12 @@ struct InstantCameraView: View {
             if let place = DebugLaunch.value(for: "-demoPlace") { draft.recipe.back.place = PostcardPlace.clamp(place) }
             if let stamp = DebugLaunch.value(for: "-demoStamp") { draft.recipe.back.stampID = stamp }
             if let paper = DebugLaunch.value(for: "-demoPaper") { draft.recipe.back.paperID = paper }
+        }
+        if let top = DebugLaunch.value(for: "-demoTopStock") {
+            draft.recipe.topStockID = top
+            if let amount = DebugLaunch.value(for: "-demoTopIntensity").flatMap(Double.init) {
+                draft.recipe.topIntensity = amount
+            }
         }
         if let degrees = DebugLaunch.value(for: "-demoStraighten").flatMap(Double.init) {
             draft.recipe.straighten = degrees

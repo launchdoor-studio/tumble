@@ -58,6 +58,8 @@ struct StudioView: View {
         )
 #if DEBUG
         _adjustingAmount = State(initialValue: ProcessInfo.processInfo.arguments.contains("-amountDemo"))
+        // Screenshot scaffolding: open on the film-on-top layer.
+        _layer = State(initialValue: draft.recipe.topStockID != nil && ProcessInfo.processInfo.arguments.contains("-demoTopLayer") ? .top : .base)
         _showFinish = State(initialValue: onDone == nil && ProcessInfo.processInfo.arguments.contains("-finishDemo"))
 #endif
     }
