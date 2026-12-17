@@ -421,17 +421,17 @@ final class TumbleRevampSmokeUITests: XCTestCase {
     }
 
     @MainActor
-    func testFinishedPhotoLandsInDrawerAndReopensInFinish() {
+    func testFinishedPhotoLandsInCollectionAndReopensInFinish() {
         let app = launch(["-skipOnboard", "-clearDraft", "-cameraDemo", "-finishDemo", "-demoStock", "fadedInstant"])
         waitForFinish(app)
         save(in: app)
 
         waitForCamera(app)
-        app.buttons["Drawer"].tap()
+        app.buttons["Collection"].tap()
 
         // Newest first, so the first finished photo is the one just saved.
         let print = app.buttons.matching(NSPredicate(format: "label CONTAINS ' photo, '")).firstMatch
-        XCTAssertTrue(print.waitForExistence(timeout: 5), "The saved photo is not in the Drawer")
+        XCTAssertTrue(print.waitForExistence(timeout: 5), "The saved photo is not in the Collection")
         print.tap()
         XCTAssertTrue(app.buttons["Save to Photos"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["Share"].exists)
@@ -447,20 +447,20 @@ final class TumbleRevampSmokeUITests: XCTestCase {
         ])
         waitForFinish(app)
         save(in: app)
-        XCTAssertTrue(app.buttons["Drawer"].waitForExistence(timeout: 10))
-        app.buttons["Drawer"].tap()
+        XCTAssertTrue(app.buttons["Collection"].waitForExistence(timeout: 10))
+        app.buttons["Collection"].tap()
         let postcard = app.buttons.matching(NSPredicate(format: "label CONTAINS ' postcard, '")).firstMatch
-        XCTAssertTrue(postcard.waitForExistence(timeout: 5), "The saved postcard is not in the Drawer")
+        XCTAssertTrue(postcard.waitForExistence(timeout: 5), "The saved postcard is not in the Collection")
     }
 
     @MainActor
-    func testRollPrintsStayInTheDrawer() {
+    func testRollPrintsStayInTheCollection() {
         let app = launch(["-skipOnboard", "-clearDraft", "-cameraDemo", "-seed", "-count", "3"])
-        XCTAssertTrue(app.buttons["Drawer"].waitForExistence(timeout: 8))
-        app.buttons["Drawer"].tap()
+        XCTAssertTrue(app.buttons["Collection"].waitForExistence(timeout: 8))
+        app.buttons["Collection"].tap()
         XCTAssertTrue(app.staticTexts["From the roll"].waitForExistence(timeout: 5))
-        XCTAssertFalse(app.staticTexts["Nothing in your Drawer yet"].exists)
-        app.buttons["Close Drawer"].tap()
+        XCTAssertFalse(app.staticTexts["Nothing in your Collection yet"].exists)
+        app.buttons["Close Collection"].tap()
         waitForCamera(app, timeout: 5)
     }
 

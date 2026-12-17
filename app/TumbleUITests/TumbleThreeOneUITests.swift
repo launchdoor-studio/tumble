@@ -30,9 +30,9 @@ final class TumbleThreeOneUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Take photo"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["Library"].exists)
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Film, '")).firstMatch.exists)
-        XCTAssertTrue(app.buttons["Drawer"].exists)
+        XCTAssertTrue(app.buttons["Collection"].exists)
         XCTAssertTrue(app.buttons["Settings"].exists)
-        for label in ["Take photo", "Library", "Drawer", "Settings"] {
+        for label in ["Take photo", "Library", "Collection", "Settings"] {
             XCTAssertGreaterThanOrEqual(app.buttons[label].frame.height, 44, "\(label) is too small to tap")
         }
     }

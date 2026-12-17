@@ -17,7 +17,7 @@ enum DebugLaunch {
         #endif
     }
 
-    /// `-packPaywall <packID>` opens that pack's store card over the Drawer.
+    /// `-packPaywall <packID>` opens that pack's store card over the Collection.
     static var packPaywall: FilmPack? {
         guard let id = value(for: "-packPaywall") else { return nil }
         return FilmStockCatalog.pack(for: id)

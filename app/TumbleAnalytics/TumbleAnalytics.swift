@@ -16,6 +16,8 @@ public enum AnalyticsScreen: String, Sendable, CaseIterable {
     case onboardingDevelop = "onboarding_develop"
     case onboardingPayoff = "onboarding_payoff"
     case onboardingPremium = "onboarding_premium"
+    /// The Collection (called the Drawer before 3.2). The value stays "drawer"
+    /// so charts carry across the rename; "collection" is the retired day view.
     case drawer
     case camera
     case filmShelf = "film_shelf"

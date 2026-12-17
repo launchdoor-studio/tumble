@@ -3,7 +3,7 @@ import SwiftData
 import TumbleAnalytics
 import TumbleKit
 
-/// A developed print pulled out of the Drawer, full-screen. Riffle left/right
+/// A developed print pulled out of the Collection, full-screen. Riffle left/right
 /// through the rest of the developed pile; swipe down to toss it back in.
 struct PrintDetailView: View {
     @Environment(\.modelContext) private var context
@@ -143,7 +143,7 @@ struct PrintDetailView: View {
         }
         .padding(.horizontal, 20).padding(.top, 6)
         .confirmationDialog(
-            "Remove this print from your Drawer?",
+            "Remove this print from your Collection?",
             isPresented: $confirmRemove,
             titleVisibility: .visible
         ) {

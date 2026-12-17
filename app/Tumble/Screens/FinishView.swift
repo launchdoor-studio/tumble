@@ -491,7 +491,7 @@ struct FinishView: View {
         }
     }
 
-    /// Files what was just exported in the Drawer, as the format it went out in.
+    /// Files what was just exported in the Collection, as the format it went out in.
     private func keepInDrawer(_ finished: Data, back: Data? = nil) async {
         var source = sourceData
         if source == nil { source = await app.drafts.sourceData(for: draft) }

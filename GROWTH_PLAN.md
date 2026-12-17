@@ -299,11 +299,11 @@ Change one thing at a time, and act only on big differences (2× or more). If al
 
 ### 3.2.0 — Postcard-first front door
 **The camera is the app** (decided Dec 17 2026, replacing the Home "desk" and tabs)
-- Home is removed. The app opens on an instant camera: a cream body, a square viewfinder showing the loaded film live, a print slot, and Film · shutter · Library along the bottom. Drawer and Settings are buttons on the body.
+- Home is removed. The app opens on an instant camera: a cream body, a square viewfinder showing the loaded film live, a print slot, and Film · shutter · Library along the bottom. Collection and Settings are buttons on the body; the Collection button is a little pile of your last two prints, so a saved print visibly lands somewhere.
 - Film opens a shelf of film boxes grouped by pack. Each box shows a sample through its film; Complete films carry a padlock and open the Complete paywall.
 - A shot comes out of the slot as a print once, develops, then opens in Finish. A library pick is already a picture, so it skips the print and opens straight in Adjust (Done → Finish). Share or Save is the last step. Closing without either asks "Throw this print away?", so a print never comes back out of the camera.
 - Adjust (from Finish): swap the base film, or lay a second film on top of the first film's result, each with its own strength; plus crop. A Complete film on top is gated at export like a Complete base film. Measure with `film_layer_added`.
-- Drawer is renamed Collection: same prints grouped by month, including the "From the roll" legacy prints, with nothing lost in migration.
+- Drawer is renamed Collection (done): same prints grouped by month, including the "From the roll" legacy prints. Only the name changed, so stored prints need no migration; analytics keeps the `drawer` screen name.
 
 **Postcard 2.0**
 - Front and back. The back holds the handwritten-style note, with an editable pre-filled "Wish you were here."

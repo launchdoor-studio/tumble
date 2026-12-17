@@ -90,3 +90,5 @@ Initial launch targets are approximately 3% App Store conversion and at least
 first 30 days because current volume is low.
 
 `AppPrivacy.json` remains the canonical App Store Connect privacy declaration.
+
+The Collection screen (named the Drawer before 3.2) still reports `$screen` = `drawer`, so charts carry across the rename. `collection` belongs to the retired day-collection view.

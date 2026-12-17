@@ -200,7 +200,7 @@ struct DevelopView: View {
         .padding(.horizontal, 20)
         .safeAreaPadding(.top, 6)
         .confirmationDialog(
-            "Remove this print from your Drawer?",
+            "Remove this print from your Collection?",
             isPresented: $confirmRemove,
             titleVisibility: .visible
         ) {

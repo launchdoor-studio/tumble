@@ -4,17 +4,18 @@ import TumbleAnalytics
 import TumbleKit
 import UIKit
 
-/// Everything you've finished: Studio edits land here when they are saved or
-/// shared, beside any prints kept from the retired roll.
-struct DrawerLibraryView: View {
+/// The Collection: every print you've finished, kept when it is saved or
+/// shared, grouped by month, beside any prints kept from the retired roll.
+/// (Called the Drawer before 3.2; the stored prints are the same.)
+struct CollectionView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Query(sort: \Photo.capturedAt, order: .reverse) private var photos: [Photo]
     @State private var selectedEdit: Photo?
     @State private var selectedPrint: Photo?
-    /// Reopens a finished print in Studio. Home presents it once the Drawer
-    /// is out of the way.
+    /// Reopens a finished print in Finish. The camera presents it once the
+    /// Collection is out of the way.
     var onEditAgain: (EditDraft) -> Void = { _ in }
 
     private var edits: [Photo] { photos.filter(\.isStudioEdit) }
@@ -26,7 +27,7 @@ struct DrawerLibraryView: View {
             VStack(spacing: 14) {
                 HStack(alignment: .center) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Drawer")
+                        Text("Collection")
                             .font(Typography.largeTitle)
                             .foregroundStyle(Palette.textPrimary)
                             .accessibilityAddTraits(.isHeader)
@@ -37,7 +38,7 @@ struct DrawerLibraryView: View {
                             .foregroundStyle(Palette.creamDim.opacity(0.8))
                     }
                     Spacer()
-                    IconButton("xmark", accessibilityLabel: "Close Drawer") { dismiss() }
+                    IconButton("xmark", accessibilityLabel: "Close Collection") { dismiss() }
                 }
                 .padding(.horizontal, 20)
 
@@ -102,7 +103,7 @@ struct DrawerLibraryView: View {
             }
             LazyVGrid(columns: columns, spacing: 26) {
                 ForEach(month.prints) { photo in
-                    DrawerEditTile(photo: photo) { selectedEdit = photo }
+                    CollectionEditTile(photo: photo) { selectedEdit = photo }
                 }
             }
         }
@@ -111,13 +112,13 @@ struct DrawerLibraryView: View {
     private var emptyState: some View {
         VStack(spacing: 12) {
             Spacer()
-            Image(systemName: "tray")
+            Image(systemName: "photo.stack")
                 .font(.system(size: 34, weight: .regular))
                 .foregroundStyle(Palette.amber)
-            Text("Nothing in your Drawer yet")
+            Text("Nothing in your Collection yet")
                 .font(Typography.title)
                 .foregroundStyle(Palette.textPrimary)
-            Text("Photos and postcards you save or share are kept here, so you can share them again or keep editing.")
+            Text("Every photo and postcard you save or share lands here, so you can share it again or keep editing.")
                 .font(Typography.body)
                 .foregroundStyle(Palette.textSecondary)
                 .multilineTextAlignment(.center)
@@ -141,7 +142,7 @@ struct DrawerLibraryView: View {
             }
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 16)], spacing: 18) {
                 ForEach(legacyPrints) { photo in
-                    DrawerPrintTile(photo: photo) {
+                    CollectionPrintTile(photo: photo) {
                         selectedPrint = photo
                         if !photo.isDeveloped { Task { await finish(photo) } }
                     }
@@ -164,11 +165,11 @@ struct DrawerLibraryView: View {
     }
 }
 
-/// A finished edit as a keepsake in the drawer. A photo is mounted on print
+/// A finished edit as a keepsake in the Collection. A photo is mounted on print
 /// stock with its film and date written along the bottom margin; a postcard
 /// is already a card, so it sits as it was exported with the note beneath.
 /// Each one rests at its own slight angle, as if tossed in.
-private struct DrawerEditTile: View {
+private struct CollectionEditTile: View {
     let photo: Photo
     let action: () -> Void
     @State private var image: UIImage?
@@ -244,7 +245,7 @@ private struct DrawerEditTile: View {
     }
 }
 
-private struct DrawerPrintTile: View {
+private struct CollectionPrintTile: View {
     let photo: Photo
     let action: () -> Void
     @State private var image: UIImage?
@@ -268,7 +269,7 @@ private struct DrawerPrintTile: View {
 }
 
 /// A finished edit, full-screen. Swipe through the rest, save or share it
-/// again, or reopen it in Studio.
+/// again, or reopen it in Finish.
 struct FinishedPrintView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.modelContext) private var context
@@ -298,9 +299,9 @@ struct FinishedPrintView: View {
             GraincoreBackground()
             VStack(spacing: 0) {
                 EditorTopBar(title: current.map { $0.filmStock.name }) {
-                    IconButton("xmark", accessibilityLabel: "Back to Drawer") { dismiss() }
+                    IconButton("xmark", accessibilityLabel: "Back to Collection") { dismiss() }
                 } trailing: {
-                    IconButton("trash", accessibilityLabel: "Remove from Drawer") { confirmRemove = true }
+                    IconButton("trash", accessibilityLabel: "Remove from Collection") { confirmRemove = true }
                         .disabled(current == nil)
                 }
 
@@ -323,7 +324,7 @@ struct FinishedPrintView: View {
         .sheet(item: $shareItem) { item in
             ActivityView(items: [item.image])
         }
-        .confirmationDialog("Remove this from your Drawer?", isPresented: $confirmRemove, titleVisibility: .visible) {
+        .confirmationDialog("Remove this from your Collection?", isPresented: $confirmRemove, titleVisibility: .visible) {
             Button("Remove", role: .destructive) { removeCurrent() }
             Button("Cancel", role: .cancel) {}
         } message: {
@@ -485,4 +486,70 @@ private struct ActivityView: UIViewControllerRepresentable {
     }
 
     func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
+}
+
+/// The two most recently finished prints.
+private let collectionPileDescriptor: FetchDescriptor<Photo> = {
+    var descriptor = FetchDescriptor<Photo>(
+        predicate: #Predicate { $0.editData != nil },
+        sortBy: [SortDescriptor(\.capturedAt, order: .reverse)]
+    )
+    descriptor.fetchLimit = 2
+    return descriptor
+}()
+
+/// The Collection button on the camera body: a little pile of the last
+/// prints you finished, so a saved print visibly lands somewhere. Empty, it
+/// is a pile of blank paper.
+struct CollectionPileButton: View {
+    @Query(collectionPileDescriptor) private var latest: [Photo]
+    @Query private var all: [Photo]
+    @State private var images: [UIImage] = []
+    let action: () -> Void
+
+    private var key: String { latest.map { $0.developedImageName ?? "" }.joined(separator: "|") }
+
+    var body: some View {
+        Button(action: action) {
+            ZStack {
+                card(images.count > 1 ? images[1] : nil)
+                    .rotationEffect(.degrees(-11))
+                    .offset(x: -5, y: 1)
+                card(images.first)
+                    .rotationEffect(.degrees(6))
+                    .offset(x: 4, y: -1)
+            }
+            .frame(width: 48, height: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressableButtonStyle())
+        .accessibilityLabel("Collection")
+        .accessibilityValue(all.isEmpty ? "Empty" : (all.count == 1 ? "1 print" : "\(all.count) prints"))
+        .task(id: key) {
+            var loaded: [UIImage] = []
+            for photo in latest {
+                if let image = await PhotoThumbnailRepository.shared.image(named: photo.developedImageName, maxPixelSize: 120) {
+                    loaded.append(image)
+                }
+            }
+            withAnimation(.spring(response: 0.4, dampingFraction: 0.75)) { images = loaded }
+        }
+    }
+
+    private func card(_ image: UIImage?) -> some View {
+        Color.clear
+            .frame(width: 22, height: 24)
+            .overlay {
+                if let image {
+                    Image(uiImage: image).resizable().scaledToFill()
+                } else {
+                    CameraBody.recess
+                }
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 1.5))
+            .padding(3)
+            .padding(.bottom, 3)
+            .background(CameraBody.paper, in: RoundedRectangle(cornerRadius: 2.5))
+            .shadow(color: CameraBody.shadow.opacity(0.28), radius: 2.5, y: 1.5)
+    }
 }

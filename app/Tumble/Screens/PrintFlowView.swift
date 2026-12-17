@@ -13,7 +13,7 @@ struct PrintFlowView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     let draft: EditDraft
-    /// Whether this print was reopened from the Drawer, where it is already kept.
+    /// Whether this print was reopened from the Collection, where it is already kept.
     let reopened: Bool
 
     @State private var recipe: EditRecipe
@@ -71,7 +71,7 @@ struct PrintFlowView: View {
                 }
             }
         } message: {
-            Text(reopened ? "The print stays in your Drawer as it was." : "It hasn't been shared or saved.")
+            Text(reopened ? "The print stays in your Collection as it was." : "It hasn't been shared or saved.")
         }
         .task {
             if hasShownFinish { captureFinishOpened() }

@@ -23,7 +23,7 @@ struct InstantCameraView: View {
     @State private var selectedItem: PhotosPickerItem?
     @State private var showPhotoPicker = false
     @State private var showShelf = false
-    @State private var showDrawer = false
+    @State private var showCollection = false
     @State private var showSettings = false
     @State private var showIntroduction = false
     @State private var busy = false
@@ -31,7 +31,7 @@ struct InstantCameraView: View {
 
     /// The print in Finish, presented over the camera.
     @State private var finishing: FinishingPrint?
-    /// A finished print reopened from the Drawer, shown once the Drawer closes.
+    /// A finished print reopened from the Collection, shown once the Collection closes.
     @State private var reopenedDraft: EditDraft?
 
     @State private var ejecting: EjectingPrint?
@@ -45,7 +45,7 @@ struct InstantCameraView: View {
 
     private var loadedStock: FilmStock { FilmStockCatalog.resolve(selectedStockID) }
     /// Whether something full-screen hides the viewfinder, so the camera can rest.
-    private var viewfinderHidden: Bool { finishing != nil || showDrawer || showIntroduction }
+    private var viewfinderHidden: Bool { finishing != nil || showCollection || showIntroduction }
 
     var body: some View {
         GeometryReader { proxy in
@@ -77,7 +77,7 @@ struct InstantCameraView: View {
             }
             .coordinateSpace(.named(Self.space))
         }
-        // Finish, the Drawer and the introduction cover the camera completely;
+        // Finish, the Collection and the introduction cover the camera completely;
         // keep VoiceOver from reaching the controls underneath.
         .accessibilityHidden(viewfinderHidden)
         .background(CameraBody.shell.ignoresSafeArea())
@@ -126,14 +126,14 @@ struct InstantCameraView: View {
                 .environment(app)
                 .preferredColorScheme(.dark)
         }
-        .fullScreenCover(isPresented: $showDrawer, onDismiss: {
+        .fullScreenCover(isPresented: $showCollection, onDismiss: {
             guard let reopenedDraft else { return }
             self.reopenedDraft = nil
             finishing = FinishingPrint(draft: reopenedDraft, reopened: true)
         }) {
-            DrawerLibraryView { draft in
+            CollectionView { draft in
                 reopenedDraft = draft
-                showDrawer = false
+                showCollection = false
             }
             .environment(app)
             .repairingSafeArea()
@@ -165,7 +165,7 @@ struct InstantCameraView: View {
 
     private var topBar: some View {
         HStack {
-            ShellButton(systemName: "rectangle.stack", accessibilityLabel: "Drawer") { showDrawer = true }
+            CollectionPileButton { showCollection = true }
                 // As wide as the flash and settings pair, so the wordmark stays centred.
                 .frame(width: 96, alignment: .leading)
             Spacer()
@@ -341,7 +341,7 @@ struct InstantCameraView: View {
         if DebugLaunch.clearsDraft { await app.drafts.discard() }
         if DebugLaunch.opensSettings { showSettings = true }
         if DebugLaunch.opensPhotoPicker { showPhotoPicker = true }
-        if ProcessInfo.processInfo.arguments.contains("-openDrawer") { showDrawer = true }
+        if ProcessInfo.processInfo.arguments.contains("-openCollection") || ProcessInfo.processInfo.arguments.contains("-openDrawer") { showCollection = true }
         if ProcessInfo.processInfo.arguments.contains("-shelfDemo") { showShelf = true }
         if await openDemoDraft() { return }
         if ProcessInfo.processInfo.arguments.contains("-ejectDemo"), let data = cameraDemoData {

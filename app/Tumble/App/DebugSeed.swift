@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import TumbleKit
 
-/// Populates the Drawer with sample roll prints for Simulator UI verification.
+/// Populates the Collection with sample roll prints for Simulator UI verification.
 /// Only runs when launched with the `-seed` argument; never in normal use.
 enum DebugSeed {
     static var requested: Bool {
@@ -39,7 +39,7 @@ enum DebugSeed {
         try? context.save()
     }
 
-    /// Replaces the Drawer with finished Studio prints of the App Store photos
+    /// Replaces the Collection with finished Studio prints of the App Store photos
     /// copied into Documents, rendered exactly as Finish exports them. Only
     /// with `-drawerDemo`, for the store capture.
     @MainActor
