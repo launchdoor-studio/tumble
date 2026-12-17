@@ -54,6 +54,15 @@ final class TumbleThreeOneUITests: XCTestCase {
         app.buttons["Skip"].tap()
         XCTAssertTrue(app.buttons["Everyday loaded"].waitForExistence(timeout: 5))
 
+        // The shelf holds only free films here, so it never opens the paywall.
+        app.buttons["camera.film"].tap()
+        XCTAssertTrue(app.staticTexts["Load a film"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label ENDSWITH 'more films with Tumble Complete'")).firstMatch.waitForExistence(timeout: 3)
+            || app.otherElements.matching(NSPredicate(format: "label CONTAINS 'more films with Tumble Complete'")).firstMatch.exists)
+        XCTAssertFalse(app.buttons["Golden Hour"].exists)
+        app.buttons["Overcast"].tap()
+        XCTAssertTrue(app.buttons["Overcast loaded"].waitForExistence(timeout: 5))
+
         app.buttons["Library"].tap()
         let photo = app.images.matching(identifier: "PXGGridLayout-Info").firstMatch
         XCTAssertTrue(photo.waitForExistence(timeout: 10), "Photo picker did not show photos")

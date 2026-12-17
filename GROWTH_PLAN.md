@@ -315,7 +315,7 @@ Change one thing at a time, and act only on big differences (2× or more). If al
 **Onboarding (new, built Dec 17 2026)**
 - Welcome + "Make your first postcard".
 - The question "What are you making today?" (A trip · Friends · Family · Just a moment, skippable). The answer loads a free film and writes the first line on the back: Sunbleached "Wish you were here." · Faded Instant "Miss you already." · Warm Archive "Thinking of you." · Everyday "A good day." (also Skip).
-- The real camera with that film loaded and one hint; Film, Collection and Settings wait until the first postcard is done. The camera asks for access only when the shutter is tapped; Library needs no permission.
+- The real camera with that film loaded and one hint. Film opens a shelf of only the free films with one line, "15 more films with Tumble Complete", so onboarding never shows the paywall; Collection and Settings wait until the first postcard is done. The camera asks for access only when the shutter is tapped; Library needs no permission.
 - The first photo (shot or library) always develops as a print, then opens as a postcard (not Finish): "There it is." → turn it over → first line written, editable → Save postcard (front and back to Photos and the Collection) with a toast. If Photos is refused it can be kept in Tumble only.
 - Analytics consent moved to after the first save, only where required. Then the ordinary camera.
 - Events: onboarding_started, onboarding_answered, onboarding_step_completed, onboarding_completed (see ANALYTICS.md).

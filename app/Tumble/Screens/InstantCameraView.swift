@@ -118,12 +118,13 @@ struct InstantCameraView: View {
         }
         .onDisappear { stopCamera() }
         .sheet(isPresented: $showShelf) {
-            FilmShelfView(loadedStockID: selectedStockID, sample: shelfSample) { stock in
+            FilmShelfView(loadedStockID: selectedStockID, sample: shelfSample, unlockedOnly: firstRun != nil) { stock in
                 load(stock)
                 showShelf = false
             }
             .environment(app)
-            .presentationDetents([.large])
+            // Six free films fit in a shorter sheet during onboarding.
+            .presentationDetents(firstRun != nil ? [.fraction(0.64), .large] : [.large])
             .presentationCornerRadius(28)
             .presentationBackground(CameraBody.shelfPaper)
             .preferredColorScheme(.light)
@@ -315,8 +316,6 @@ struct InstantCameraView: View {
             .accessibilityLabel("Film, \(loadedStock.name) loaded")
             .accessibilityHint("Opens the film shelf")
             .accessibilityIdentifier("camera.film")
-            .disabled(firstRun != nil)
-            .opacity(firstRun != nil ? 0.4 : 1)
 
             Spacer()
             ShutterButton(busy: busy) { shoot() }

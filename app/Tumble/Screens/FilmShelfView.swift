@@ -13,6 +13,9 @@ struct FilmShelfView: View {
     let loadedStockID: String
     /// The photo each box shows through its film.
     let sample: UIImage?
+    /// During onboarding the shelf holds only films the user can load now,
+    /// so it never opens the paywall; one line says how many more there are.
+    var unlockedOnly = false
     let onLoad: (FilmStock) -> Void
 
     @State private var lockedPick: FilmStock?
@@ -24,9 +27,10 @@ struct FilmShelfView: View {
             header
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
-                    ForEach(FilmStockCatalog.packs) { pack in
+                    ForEach(visiblePacks) { pack in
                         packSection(pack)
                     }
+                    if unlockedOnly, lockedCount > 0 { moreFilmsNote }
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 30)
@@ -48,6 +52,41 @@ struct FilmShelfView: View {
             .environment(app)
             .preferredColorScheme(.dark)
         }
+    }
+
+    private func shownStocks(in pack: FilmPack) -> [FilmStock] {
+        let stocks = FilmStockCatalog.stocks(in: pack.id)
+        return unlockedOnly ? stocks.filter { app.purchases.isUnlocked($0) } : stocks
+    }
+
+    private var visiblePacks: [FilmPack] {
+        FilmStockCatalog.packs.filter { !shownStocks(in: $0).isEmpty }
+    }
+
+    private var lockedCount: Int {
+        FilmStockCatalog.packs.flatMap { FilmStockCatalog.stocks(in: $0.id) }.filter { !app.purchases.isUnlocked($0) }.count
+    }
+
+    private var moreFilmsNote: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: "shippingbox")
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundStyle(CameraBody.completeTag)
+                .frame(width: 24)
+            VStack(alignment: .leading, spacing: 3) {
+                Text("\(lockedCount) more films with Tumble Complete")
+                    .font(Typography.sans(15, weight: .bold))
+                Text("They're on this shelf once your first postcard is done.")
+                    .font(Typography.sans(13))
+                    .foregroundStyle(CameraBody.inkSoft)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(16)
+        .background(Color(hex: 0xEFE5D2), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .padding(.top, 24)
+        .accessibilityElement(children: .combine)
     }
 
     private var header: some View {
@@ -88,7 +127,7 @@ struct FilmShelfView: View {
                     .foregroundStyle(pack.isFree ? CameraBody.freeTag : CameraBody.completeTag)
             }
             LazyVGrid(columns: columns, spacing: 12) {
-                ForEach(FilmStockCatalog.stocks(in: pack.id)) { stock in
+                ForEach(shownStocks(in: pack)) { stock in
                     let locked = !app.purchases.isUnlocked(stock)
                     Button {
                         Haptics.selection()
