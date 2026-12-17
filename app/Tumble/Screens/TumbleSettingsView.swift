@@ -90,7 +90,7 @@ struct TumbleSettingsView: View {
                                     dismiss()
                                     onReplayIntroduction()
                                 } label: {
-                                    settingRow("Try the introduction again", detail: "Explore films and the postcard finish", icon: "sparkles.rectangle.stack")
+                                    settingRow("Try the introduction again", detail: "Pick what you’re making and load its film", icon: "sparkles.rectangle.stack")
                                 }
                                 .buttonStyle(.plain)
                             }

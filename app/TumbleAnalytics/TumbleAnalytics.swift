@@ -12,6 +12,7 @@ public enum AnalyticsScreen: String, Sendable, CaseIterable {
     case studio
     case finish
     case onboardingWelcome = "onboarding_welcome"
+    case onboardingQuestion = "onboarding_question"
     case onboardingCapture = "onboarding_capture"
     case onboardingDevelop = "onboarding_develop"
     case onboardingPayoff = "onboarding_payoff"
@@ -57,6 +58,7 @@ public enum AnalyticsEvent: Sendable {
     case exportFailed(reason: String, format: String, action: String)
     case onboardingStarted
     case onboardingStepCompleted(step: String)
+    case onboardingAnswered(intent: String)
     case onboardingCompleted(path: String, tier: String)
     case photoCaptured(source: String, remainingAfter: Int?)
     case photoDeveloped(source: String, method: String, filmStockID: String)
@@ -96,6 +98,7 @@ public enum AnalyticsEvent: Sendable {
         case .exportFailed: "export_failed"
         case .onboardingStarted: "onboarding_started"
         case .onboardingStepCompleted: "onboarding_step_completed"
+        case .onboardingAnswered: "onboarding_answered"
         case .onboardingCompleted: "onboarding_completed"
         case .photoCaptured: "photo_captured"
         case .photoDeveloped: "photo_developed"
@@ -164,6 +167,8 @@ public enum AnalyticsEvent: Sendable {
             [:]
         case .onboardingStepCompleted(let step):
             ["step": step]
+        case .onboardingAnswered(let intent):
+            ["intent": intent]
         case .onboardingCompleted(let path, let tier):
             ["path": path, "tier": tier]
         case .photoCaptured(let source, let remainingAfter):

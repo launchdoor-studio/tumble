@@ -19,6 +19,12 @@ struct InstantCameraView: View {
     @AppStorage(FilmStockCatalog.storageKey) private var selectedStockID = FilmStockCatalog.defaultStock.id
     @StateObject private var camera = CameraController()
 
+    /// Set for a new user's first photo: the answer's film is loaded, a hint
+    /// shows, and the print opens as their first postcard instead of Finish.
+    var firstRun: FirstPostcardIntent? = nil
+    var onFirstPostcard: () -> Void = {}
+    @State private var firstPostcard: FirstPostcard?
+
     @State private var permission = AVCaptureDevice.authorizationStatus(for: .video)
     @State private var selectedItem: PhotosPickerItem?
     @State private var showPhotoPicker = false
@@ -45,7 +51,7 @@ struct InstantCameraView: View {
 
     private var loadedStock: FilmStock { FilmStockCatalog.resolve(selectedStockID) }
     /// Whether something full-screen hides the viewfinder, so the camera can rest.
-    private var viewfinderHidden: Bool { finishing != nil || showCollection || showIntroduction }
+    private var viewfinderHidden: Bool { finishing != nil || firstPostcard != nil || showCollection || showIntroduction }
 
     var body: some View {
         GeometryReader { proxy in
@@ -62,6 +68,7 @@ struct InstantCameraView: View {
                         .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: { slotFrame = $0 }
                         .padding(.top, 22)
                         .zIndex(1)
+                    if firstRun != nil, ejecting == nil { firstRunHint.padding(.top, 22) }
                     Spacer(minLength: 12)
                     controls
                         .padding(.bottom, 16)
@@ -126,6 +133,14 @@ struct InstantCameraView: View {
                 .environment(app)
                 .preferredColorScheme(.dark)
         }
+        .fullScreenCover(item: $firstPostcard) { first in
+            FirstPostcardView(draft: first.draft, source: first.source) {
+                firstPostcard = nil
+                onFirstPostcard()
+            }
+            .environment(app)
+            .preferredColorScheme(.dark)
+        }
         .fullScreenCover(isPresented: $showCollection, onDismiss: {
             guard let reopenedDraft else { return }
             self.reopenedDraft = nil
@@ -145,9 +160,11 @@ struct InstantCameraView: View {
                 .preferredColorScheme(.dark)
         }
         .fullScreenCover(isPresented: $showIntroduction) {
-            TumbleThreeOnboarding { showIntroduction = false }
-                .repairingSafeArea()
-                .preferredColorScheme(.dark)
+            WelcomeOnboarding { intent in
+                load(intent.stock)
+                showIntroduction = false
+            }
+            .preferredColorScheme(.light)
         }
         .alert("Tumble", isPresented: Binding(
             get: { message != nil },
@@ -166,6 +183,8 @@ struct InstantCameraView: View {
     private var topBar: some View {
         HStack {
             CollectionPileButton { showCollection = true }
+                .disabled(firstRun != nil)
+                .opacity(firstRun != nil ? 0.4 : 1)
                 // As wide as the flash and settings pair, so the wordmark stays centred.
                 .frame(width: 96, alignment: .leading)
             Spacer()
@@ -183,8 +202,24 @@ struct InstantCameraView: View {
                 .disabled(!camera.supportsFlash)
                 .opacity(camera.supportsFlash ? 1 : 0.45)
                 ShellButton(systemName: "gearshape", accessibilityLabel: "Settings") { showSettings = true }
+                    .disabled(firstRun != nil)
+                    .opacity(firstRun != nil ? 0.4 : 1)
             }
         }
+    }
+
+    /// The one hint on a new user's camera.
+    private var firstRunHint: some View {
+        (Text(loadedStock.name).bold() + Text(" is loaded. Take a photo, or pick one from your library."))
+            .font(Typography.sans(15))
+            .foregroundStyle(CameraBody.paper)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 14)
+            .frame(maxWidth: 320)
+            .background(CameraBody.ink, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .transition(.opacity)
     }
 
     // MARK: Viewfinder
@@ -280,6 +315,8 @@ struct InstantCameraView: View {
             .accessibilityLabel("Film, \(loadedStock.name) loaded")
             .accessibilityHint("Opens the film shelf")
             .accessibilityIdentifier("camera.film")
+            .disabled(firstRun != nil)
+            .opacity(firstRun != nil ? 0.4 : 1)
 
             Spacer()
             ShutterButton(busy: busy) { shoot() }
@@ -351,7 +388,16 @@ struct InstantCameraView: View {
 #endif
         // An edit left open when the app was closed comes straight back.
         if let draft = app.drafts.activeDraft {
-            finishing = FinishingPrint(draft: draft)
+            if firstRun != nil {
+                firstPostcard = FirstPostcard(draft: draft, source: draft.sourceKind)
+            } else {
+                finishing = FinishingPrint(draft: draft)
+            }
+            return
+        }
+        // A new user's camera asks for access only when the shutter is tapped.
+        if firstRun != nil {
+            TumbleAnalytics.shared.screen(.onboardingCapture)
             return
         }
         // The demo viewfinder needs no camera, so it never asks for access.
@@ -438,12 +484,17 @@ struct InstantCameraView: View {
         var recipe = EditRecipe(stockID: selectedStockID)
         // The viewfinder is square, so a shot comes out the way it was framed.
         if source == .camera { recipe.cropPreset = .square }
+        if let firstRun {
+            recipe = firstRun.firstRecipe(cropPreset: source == .camera ? .square : nil)
+            recipe.stockID = selectedStockID
+        }
         do {
             let draft = try await app.drafts.create(imageData: data, source: source, recipe: recipe)
             TumbleAnalytics.shared.capture(.sourcePreparationFinished(source: source.rawValue, outcome: "completed", reason: nil))
             // A library photo is already a picture: it opens straight in
             // Adjust rather than coming out of the camera as a print.
-            if source == .library {
+            // The first photo always develops: that reveal is the introduction.
+            if source == .library, firstRun == nil {
                 finishing = FinishingPrint(draft: draft, startsAdjusting: true)
                 return
             }
@@ -490,9 +541,15 @@ struct InstantCameraView: View {
     }
 
     private func openEjected() {
-        guard let print = ejecting, finishing == nil else { return }
+        guard let print = ejecting, finishing == nil, firstPostcard == nil else { return }
         ejectTask?.cancel()
-        finishing = FinishingPrint(draft: app.drafts.activeDraft ?? print.draft)
+        let draft = app.drafts.activeDraft ?? print.draft
+        if firstRun != nil {
+            TumbleAnalytics.shared.capture(.onboardingStepCompleted(step: "first_photo"))
+            firstPostcard = FirstPostcard(draft: draft, source: draft.sourceKind)
+        } else {
+            finishing = FinishingPrint(draft: draft)
+        }
         Task { @MainActor in
             // Clear the print once the cover has slid over it.
             try? await Task.sleep(for: .milliseconds(600))
@@ -631,6 +688,12 @@ private struct FinishingPrint: Identifiable {
     let draft: EditDraft
     var startsAdjusting = false
     var reopened = false
+}
+
+private struct FirstPostcard: Identifiable {
+    let id = UUID()
+    let draft: EditDraft
+    let source: EditSourceKind
 }
 
 private struct EjectingPrint {

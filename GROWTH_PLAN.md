@@ -312,12 +312,14 @@ Change one thing at a time, and act only on big differences (2× or more). If al
 - In-app flip animation with a haptic.
 - Draw on the back with a finger (PencilKit): a signature or doodle beside the typed note, with undo and one pen colour to start.
 
-**Onboarding (new)**
-- Welcome animation + "Make your first postcard".
-- The question "What are you making today?" (Trip · Friends · Family · Just a moment, skippable). The answer sets the default look and postmark text.
-- Photo picker with no permission prompt, then the reveal (develop → postcard → flip), then save as a gift with a toast.
-- Analytics consent moved to after the first save.
-- Onboarding step events.
+**Onboarding (new, built Dec 17 2026)**
+- Welcome + "Make your first postcard".
+- The question "What are you making today?" (A trip · Friends · Family · Just a moment, skippable). The answer loads a free film and writes the first line on the back: Sunbleached "Wish you were here." · Faded Instant "Miss you already." · Warm Archive "Thinking of you." · Everyday "A good day." (also Skip).
+- The real camera with that film loaded and one hint; Film, Collection and Settings wait until the first postcard is done. The camera asks for access only when the shutter is tapped; Library needs no permission.
+- The first photo (shot or library) always develops as a print, then opens as a postcard (not Finish): "There it is." → turn it over → first line written, editable → Save postcard (front and back to Photos and the Collection) with a toast. If Photos is refused it can be kept in Tumble only.
+- Analytics consent moved to after the first save, only where required. Then the ordinary camera.
+- Events: onboarding_started, onboarding_answered, onboarding_step_completed, onboarding_completed (see ANALYTICS.md).
+- 3.3 inserts the onboarding paywall after the save, before consent.
 
 **Free vs Complete:** unchanged in this version (all postcard features free, no watermark). The goal is to measure the new aha and retention cleanly before monetizing.
 

@@ -2,23 +2,66 @@ import XCTest
 
 final class TumbleThreeOneUITests: XCTestCase {
     @MainActor
-    func testSampleIntroductionNeedsNoPermissionAndReachesConsent() {
+    func testFirstPostcardOnboardingEndsOnTheCamera() {
         let app = XCUIApplication()
-        app.launchArguments = ["-introductionDemo"]
+        app.launchArguments = ["-introductionDemo", "-cameraDemo", "-clearDraft"]
         app.launch()
 
-        XCTAssertTrue(app.staticTexts["Give your photos the character of film."].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["Compare Original"].exists)
-        XCTAssertTrue(app.buttons["Photo"].exists)
-        XCTAssertTrue(app.buttons["Postcard"].exists)
-        app.buttons["Start with my photo"].tap()
-        // Where consent is required the introduction asks about analytics
-        // before finishing; elsewhere analytics is on by default and it
-        // finishes straight away.
-        let consent = app.alerts["Help improve Tumble?"]
-        if consent.waitForExistence(timeout: 3) {
-            XCTAssertTrue(consent.buttons["Not now"].exists)
-        }
+        let start = app.buttons["Make your first postcard"]
+        XCTAssertTrue(start.waitForExistence(timeout: 5))
+        start.tap()
+        XCTAssertTrue(app.staticTexts["What are you making today?"].waitForExistence(timeout: 3))
+        app.buttons["Family"].tap()
+
+        // The answer's film is loaded and the rest of the camera waits.
+        XCTAssertTrue(app.buttons["Take photo"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Warm Archive loaded"].exists)
+        XCTAssertFalse(app.buttons["Collection"].isEnabled)
+        XCTAssertFalse(app.buttons["Settings"].isEnabled)
+        app.buttons["Take photo"].tap()
+
+        // The print develops and opens as the first postcard, not Finish.
+        let turn = app.buttons["Turn it over"]
+        XCTAssertTrue(turn.waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["Adjust"].exists)
+        turn.tap()
+        let note = app.textFields["Note on the back"]
+        XCTAssertTrue(note.waitForExistence(timeout: 3))
+        XCTAssertEqual(note.value as? String, "Thinking of you.")
+        app.buttons["Save postcard"].tap()
+
+        let startShooting = app.buttons["Start shooting"]
+        XCTAssertTrue(startShooting.waitForExistence(timeout: 10), "The first postcard was not saved")
+        XCTAssertTrue(app.staticTexts["Your first postcard is saved"].exists)
+        startShooting.tap()
+        // Consent is asked only where the law requires it, after the save.
+        let notNow = app.buttons["Not now"]
+        if notNow.waitForExistence(timeout: 3) { notNow.tap() }
+
+        XCTAssertTrue(app.buttons["Take photo"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Collection"].isEnabled)
+    }
+
+    @MainActor
+    func testSkippingTheQuestionLoadsEverydayAndLibraryAlsoDevelops() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-introductionDemo", "-cameraDemo", "-clearDraft"]
+        app.launch()
+
+        XCTAssertTrue(app.buttons["Make your first postcard"].waitForExistence(timeout: 5))
+        app.buttons["Make your first postcard"].tap()
+        XCTAssertTrue(app.buttons["Skip"].waitForExistence(timeout: 3))
+        app.buttons["Skip"].tap()
+        XCTAssertTrue(app.buttons["Everyday loaded"].waitForExistence(timeout: 5))
+
+        app.buttons["Library"].tap()
+        let photo = app.images.matching(identifier: "PXGGridLayout-Info").firstMatch
+        XCTAssertTrue(photo.waitForExistence(timeout: 10), "Photo picker did not show photos")
+        photo.tap()
+        // In the introduction a library photo develops too, rather than
+        // opening in Adjust.
+        XCTAssertTrue(app.buttons["Turn it over"].waitForExistence(timeout: 12))
+        XCTAssertFalse(app.buttons["Done"].exists)
     }
 
     @MainActor

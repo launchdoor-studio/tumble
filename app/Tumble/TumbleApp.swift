@@ -42,15 +42,15 @@ struct TumbleApp: App {
     }
 
     private var forceIntroduction: Bool {
-        ProcessInfo.processInfo.arguments.contains("-introductionDemo")
+        ProcessInfo.processInfo.arguments.contains("-introductionDemo") && !introductionDemoDone
     }
+    @State private var introductionDemoDone = false
 
     var body: some Scene {
         WindowGroup {
             Group {
                 if forceIntroduction {
-                    TumbleThreeOnboarding {}
-                        .preferredColorScheme(.dark)
+                    FirstRunFlow { introductionDemoDone = true }
                 } else if hasIntroducedCamera || skipOnboarding {
                     // The cream camera body is a light surface; every screen
                     // it presents sets dark again.
@@ -65,7 +65,9 @@ struct TumbleApp: App {
                     }
                     .preferredColorScheme(.dark)
                 } else {
-                    TumbleThreeOnboarding {
+                    // Welcome, one question, then the first postcard. It ends
+                    // on the ordinary camera.
+                    FirstRunFlow {
                         legacyOnboarded = true
                         hasIntroducedV3 = true
                         withAnimation(.easeInOut(duration: 0.35)) {
@@ -73,7 +75,6 @@ struct TumbleApp: App {
                             hasIntroducedCamera = true
                         }
                     }
-                    .preferredColorScheme(.dark)
                     .transition(.opacity)
                 }
             }

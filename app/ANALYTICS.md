@@ -10,9 +10,9 @@ call `identify`.
 
 | Situation | Product events + crashes | Masked session replay |
 |---|---|---|
-| Storefront outside EU/EEA/UK/CH, no choice made | On by default (notice in onboarding) | Off |
+| Storefront outside EU/EEA/UK/CH, no choice made | On by default (notice in Settings) | Off |
 | Storefront in EU/EEA/UK/CH, or region unknown | Off until "Allow" | On only with that "Allow" |
-| User chose in onboarding or Settings | Their choice | Separate Settings switch |
+| User chose after the first postcard (3.2+) or in Settings | Their choice | Separate Settings switch |
 | Allowed via the pre-3.1.2 prompt | On | On (that prompt named replay) |
 
 - The region comes from `Storefront.current` at launch, falling back to the
@@ -61,6 +61,25 @@ Before 3.2 (Home first): `home_viewed → source_selected → studio_opened → 
 
 Legacy 3.0 events remain defined only so upgrades and extension code keep
 working. They are not part of the 3.1 funnel.
+
+## Onboarding funnel (3.2+)
+
+`onboarding_started → onboarding_answered → onboarding_step_completed{first_photo} → {reveal} → {saved} → onboarding_completed`
+
+| Event | Properties |
+| --- | --- |
+| `onboarding_started` | none |
+| `onboarding_step_completed` | `step`: `welcome`, `question`, `first_photo`, `reveal`, `saved` |
+| `onboarding_answered` | `intent`: `trip`, `friends`, `family`, `moment` or `skipped` |
+| `onboarding_completed` | `path`: `camera` or `library`; `tier`: `free` |
+
+Screens: `onboarding_welcome`, `onboarding_question`, `onboarding_capture`,
+`onboarding_develop`, `onboarding_payoff`.
+
+The consent question comes after the first save, so in EU/EEA/UK/CH
+storefronts nothing before it is recorded: there the funnel is only
+`onboarding_completed` from those who allow. Compare 3.2 targets (≥70% reach
+`reveal`, ≥50% reach `saved`) on non-consent storefronts.
 
 ## Privacy constraints
 

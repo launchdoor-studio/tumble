@@ -472,17 +472,13 @@ final class TumbleRevampSmokeUITests: XCTestCase {
         let replay = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Try the introduction again'")).firstMatch
         XCTAssertTrue(replay.waitForExistence(timeout: 5))
         replay.tap()
-        XCTAssertTrue(app.buttons["Start with my photo"].waitForExistence(timeout: 8))
-        app.buttons["Disposable"].tap()
-        XCTAssertTrue(app.buttons["Disposable"].isSelected)
-        app.buttons["Postcard"].tap()
-        app.buttons["Compare Original"].tap()
-        XCTAssertTrue(app.buttons["Show Film"].waitForExistence(timeout: 3))
-        app.buttons["Start with my photo"].tap()
-        // The analytics question only appears where consent is required.
-        let notNow = app.buttons["Not now"]
-        if notNow.waitForExistence(timeout: 3) { notNow.tap() }
+        XCTAssertTrue(app.buttons["Make your first postcard"].waitForExistence(timeout: 8))
+        app.buttons["Make your first postcard"].tap()
+        XCTAssertTrue(app.buttons["Friends"].waitForExistence(timeout: 3))
+        app.buttons["Friends"].tap()
+        // Replaying only loads the answer's film; it doesn't start over.
         waitForCamera(app)
+        XCTAssertTrue(app.buttons["Faded Instant loaded"].waitForExistence(timeout: 3))
     }
 
     @MainActor
