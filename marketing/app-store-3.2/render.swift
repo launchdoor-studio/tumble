@@ -1,4 +1,4 @@
-// Tumble 3.2 App Store screenshots: the camera and the postcard.
+// Postie 3.2 App Store screenshots: the camera and the postcard.
 //
 // Compiled together with scripts/film-grade.swift and
 // app/TumbleKit/Filter/FilmStock.swift (see render.sh), so every graded
@@ -32,8 +32,11 @@ func rgb(_ hex: UInt32, _ a: CGFloat = 1) -> CGColor {
             blue: CGFloat(hex & 0xFF) / 255, alpha: a)
 }
 let cream = rgb(0xF6EFE2)
-let amber = rgb(0xDFAB68)
-let amberInk = rgb(0x9A6424)
+let amber = rgb(0xF4550B)
+/// Darker orange for small text on paper backdrops (amber is too light there).
+let amberInk = rgb(0xB83D06)
+/// Text on amber, as Palette.onAmber.
+let onAmber = rgb(0x14100E)
 let ink = rgb(0x1E2A34)
 let canvas = rgb(0x0D0E10)
 let surface = rgb(0x16181B)
@@ -158,9 +161,9 @@ let grainTile: CGImage = {
 func backdrop(_ c: Canvas, _ kind: Backdrop, glow: CGPoint) {
     let ctx = c.ctx
     let (top, bottom, glowColor, grainAlpha): (CGColor, CGColor, CGColor, CGFloat) = switch kind {
-    case .graphite: (rgb(0x17191C), canvas, rgb(0xDFAB68, 0.20), 0.07)
+    case .graphite: (rgb(0x17191C), canvas, rgb(0xF4550B, 0.16), 0.07)
     case .paper: (rgb(0xF4ECDD), rgb(0xE6D8C0), rgb(0xFFFFFF, 0.55), 0.10)
-    case .navy: (rgb(0x223241), rgb(0x121B24), rgb(0xDFAB68, 0.16), 0.07)
+    case .navy: (rgb(0x223241), rgb(0x121B24), rgb(0xF4550B, 0.13), 0.07)
     }
     let g = CGGradient(colorsSpace: srgb, colors: [top, bottom] as CFArray, locations: [0, 1])!
     ctx.drawLinearGradient(g, start: .zero, end: CGPoint(x: 0, y: H), options: [])
@@ -394,7 +397,7 @@ func pillRow(_ c: Canvas, _ items: [(String?, String)], y: CGFloat, dark: Bool) 
 /// The search-results lead: the front and back of one real exported postcard.
 func postcardHeroPage(_ c: Canvas) {
     backdrop(c, .paper, glow: CGPoint(x: W * 0.35, y: 900))
-    headline("VINTAGE CAMERA & FILM", "Your photos,", "made into postcards.", dark: false)
+    headline("POSTCARD & FILM CAMERA", "Your photos,", "made into postcards.", dark: false)
     // Below the top bar and above the turn-over button of each capture.
     let back = liftPostcard(raw("postcard-back"), top: 380, bottom: 1500)
     let front = liftPostcard(raw("postcard-front"), top: 380, bottom: 1600)
@@ -424,7 +427,7 @@ func shelfPage(_ c: Canvas) {
     backdrop(c, .paper, glow: CGPoint(x: W / 2, y: 1200))
     headline("21 FILMS", "Load a film,", "then shoot.", dark: false)
     phone(c, raw("film-shelf"), x: 215, y: 600, width: 890)
-    text("SIX FREE  ·  FIFTEEN WITH TUMBLE COMPLETE", sans(28, .semibold), rgb(0x1E2A34, 0.62), y: 2660, kern: 4)
+    text("SIX FREE  ·  FIFTEEN WITH POSTIE COMPLETE", sans(28, .semibold), rgb(0x1E2A34, 0.62), y: 2660, kern: 4)
 }
 
 func layersPage(_ c: Canvas) {
@@ -478,7 +481,7 @@ func comparePage(_ c: Canvas) {
     let filmLabel = stockName(film).uppercased()
     let fw = textWidth(filmLabel, sans(28, .bold)) + 64
     pill(c, filmLabel, symbol: nil, center: CGPoint(x: r.maxX - 34 - fw / 2, y: r.maxY - 70), font: sans(28, .bold),
-             fg: ink, bg: amber)
+             fg: onAmber, bg: amber)
     let films = ["original", "fadedInstant", film, "silver", "lightLeak"]
     let tw: CGFloat = 196, th: CGFloat = 245, gap: CGFloat = 30
     var x = (W - (tw * 5 + gap * 4)) / 2

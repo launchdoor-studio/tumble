@@ -1,10 +1,10 @@
-# Tumble 3.2 App Store assets
+# Postie 3.2 App Store assets
 
 3.2 makes the camera the app and the postcard the result, so the store page
 leads with the postcard and the print coming out of the camera. The first
 three cards are the ones visible in search results.
 
-1. **Your photos, made into postcards.** The front and back of one real exported postcard (eyebrow: "Vintage Camera & Film", matching the title).
+1. **Your photos, made into postcards.** The front and back of one real exported postcard (eyebrow: "Postcard & Film Camera", matching the title).
 2. **Shoot it. Watch it print.** The camera with a developed print in the slot.
 3. **Turn it over. Write on the back.** Finish showing the back: note, postmark, stamp.
 4. **Load a film, then shoot.** The film shelf.

@@ -58,11 +58,11 @@ capture film-shelf -skipOnboard -clearDraft -cameraDemo -shelfDemo -demoImage 05
 # -ejectHold leaves the developed print in the slot instead of opening Finish.
 capture print-ejects -skipOnboard -clearDraft -cameraDemo -ejectDemo -ejectHold -demoImage 14-picnic.png -tumble.filmStock fadedInstant
 
-capture postcard-front -skipOnboard -clearDraft -finishDemo -demoImage 06-rainy-crosswalk.png -demoStock warmArchive \
+capture postcard-front -skipOnboard -clearDraft -finishDemo -demoImage 08-sidewalk-cafe.png -demoStock warmArchive \
   -demoFrame classicInstant -demoNote "Wish you were here"
-capture postcard-back -skipOnboard -clearDraft -finishDemo -demoImage 06-rainy-crosswalk.png -demoStock warmArchive \
+capture postcard-back -skipOnboard -clearDraft -finishDemo -demoImage 08-sidewalk-cafe.png -demoStock warmArchive \
   -demoFrame classicInstant -demoNote "Wish you were here" -demoBack \
-  -demoBackMessage "Rained all week and we didn't mind one bit. Same table next year?" \
+  -demoBackMessage "Coffee here every morning, and nobody rushing anywhere. Same table next year?" \
   -demoPlace "Lisbon" -demoStamp airmail -demoPaper cream
 capture adjust-layers -skipOnboard -clearDraft -studioDemo -demoImage 03-flower-market.png -demoStock everyday \
   -demoTopStock warmArchive -demoTopIntensity 0.7 -demoTopLayer
