@@ -36,7 +36,7 @@ const caveat = Caveat({
   display: "swap",
 });
 
-const SITE_URL = "https://gettumbleapp.com";
+const SITE_URL = "https://postiecam.app";
 const DESCRIPTION =
   "Postie is an instant camera for iPhone that makes postcards. Load one of 21 vintage films, watch the print develop, then write on the back and add a postmark and a stamp. Processed on your device. Free to start, pay once, no subscription. Formerly Tumble.";
 

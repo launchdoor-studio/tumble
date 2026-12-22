@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-const SITE_URL = "https://gettumbleapp.com";
+const SITE_URL = "https://postiecam.app";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date();

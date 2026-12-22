@@ -100,7 +100,7 @@ export default async function OpengraphImage() {
               color: "rgba(246,239,226,0.85)",
             }}
           >
-            iPhone · Available on the App Store · gettumbleapp.com
+            iPhone · Available on the App Store · postiecam.app
           </div>
         </div>
       </div>

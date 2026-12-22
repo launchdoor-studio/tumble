@@ -79,7 +79,7 @@ struct TumbleSettingsView: View {
                                 .disabled(!analyticsEnabled)
                             }
 
-                            Link(destination: URL(string: "https://gettumbleapp.com/privacy")!) {
+                            Link(destination: URL(string: "https://postiecam.app/privacy")!) {
                                 settingRow("Privacy policy", detail: "Read how Postie handles your data", icon: "lock.shield")
                             }
                         }
