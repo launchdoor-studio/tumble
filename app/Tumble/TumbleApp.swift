@@ -46,11 +46,20 @@ struct TumbleApp: App {
     }
     @State private var introductionDemoDone = false
 
+    /// `-changedDemo` shows the update screen whatever is stored.
+    private var forceChanged: Bool {
+        ProcessInfo.processInfo.arguments.contains("-changedDemo") && !changedDemoDone
+    }
+    @State private var changedDemoDone = false
+
     var body: some Scene {
         WindowGroup {
             Group {
                 if forceIntroduction {
                     FirstRunFlow { introductionDemoDone = true }
+                } else if forceChanged {
+                    TumbleChangedView { changedDemoDone = true }
+                        .preferredColorScheme(.light)
                 } else if hasIntroducedCamera || skipOnboarding {
                     // The cream camera body is a light surface; every screen
                     // it presents sets dark again.
@@ -63,7 +72,7 @@ struct TumbleApp: App {
                             hasIntroducedCamera = true
                         }
                     }
-                    .preferredColorScheme(.dark)
+                    .preferredColorScheme(.light)
                 } else {
                     // Welcome, one question, then the first postcard. It ends
                     // on the ordinary camera.

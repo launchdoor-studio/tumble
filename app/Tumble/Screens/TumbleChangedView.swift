@@ -1,65 +1,76 @@
 import SwiftUI
 import TumbleKit
 
-/// Shown once to people updating from an older Tumble.
+/// Shown once to people updating from an older Tumble. Built from the same
+/// pieces as the first-run welcome - the camera's cream body, the postcard
+/// pair and the ink button - so the update reads as the same app.
 struct TumbleChangedView: View {
     let onDone: () -> Void
 
     var body: some View {
         ZStack {
-            GraincoreBackground()
+            CameraBody.shell.ignoresSafeArea()
             VStack(spacing: 0) {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 24) {
-                        VStack(alignment: .leading, spacing: 10) {
-                            Text("What's new")
-                                .trackedLabel()
-                                .foregroundStyle(Palette.amber)
-                            Text("Tumble is a camera")
-                                .font(Typography.heroTitle)
-                                .foregroundStyle(Palette.textPrimary)
-                                .accessibilityAddTraits(.isHeader)
-                            Text("Load a film, take a photo or pick one from your library, and watch the print develop. Then finish it as a photo or a postcard.")
-                                .font(Typography.body)
-                                .foregroundStyle(Palette.textSecondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-
-                        VStack(alignment: .leading, spacing: 18) {
-                            row("camera", "The camera opens first, with your film loaded")
-                            row("shippingbox", "Load any film from the shelf")
-                            row("photo.on.rectangle.angled", "Pick a photo from your library any time")
-                            row("rectangle.portrait.on.rectangle.portrait", "Finish as a photo or postcard")
-                            row("slider.horizontal.3", "Adjust the crop and strength when you want")
-                        }
-                        .padding(20)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Palette.blueDeep.opacity(0.72), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Palette.hairline))
-                    }
-                    .padding(.horizontal, 24)
-                    .padding(.top, 56)
-                    .padding(.bottom, 24)
+                Text("Tumble")
+                    .font(Typography.display(30, weight: .regular))
+                    .italic()
+                    .padding(.top, 12)
+                WelcomeCards()
+                    .frame(maxHeight: 300)
+                    .padding(.top, 14)
+                    .accessibilityHidden(true)
+                VStack(spacing: 10) {
+                    Text("New in Tumble")
+                        .font(Typography.sans(13, weight: .bold))
+                        .tracking(1.6)
+                        .textCase(.uppercase)
+                        .foregroundStyle(CameraBody.completeTag)
+                    Text("Tumble is an instant camera now.")
+                        .font(Typography.display(32, weight: .regular))
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
                 }
-                .scrollIndicators(.hidden)
-
-                Button("Open the camera", action: onDone)
-                    .buttonStyle(PrimaryButtonStyle(height: 54))
-                    .padding(.horizontal, 24)
-                    .padding(.bottom, 16)
+                .padding(.top, 10)
+                VStack(alignment: .leading, spacing: 14) {
+                    row("camera", "Load a film, shoot, and watch the print develop.")
+                    row("photo.on.rectangle.angled", "Or pick a photo from your library.")
+                    row("envelope", "Turn it into a postcard and write on the back.")
+                }
+                .padding(.vertical, 18)
+                .padding(.horizontal, 18)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(CameraBody.paper, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .shadow(color: CameraBody.shadow.opacity(0.1), radius: 10, y: 6)
+                .padding(.top, 18)
+                Spacer(minLength: 16)
+                Button {
+                    Haptics.selection()
+                    onDone()
+                } label: {
+                    Text("Open the camera")
+                        .font(Typography.sans(17, weight: .semibold))
+                        .frame(maxWidth: .infinity, minHeight: 56)
+                        .foregroundStyle(CameraBody.paper)
+                        .background(CameraBody.ink, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                }
+                .buttonStyle(PressableButtonStyle())
             }
+            .padding(.horizontal, 28)
+            .padding(.bottom, 16)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         }
+        .foregroundStyle(CameraBody.ink)
     }
 
     private func row(_ icon: String, _ text: String) -> some View {
         HStack(spacing: 14) {
             Image(systemName: icon)
-                .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(Palette.amber)
-                .frame(width: 26)
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(CameraBody.inkSoft)
+                .frame(width: 24)
             Text(text)
-                .font(Typography.headline)
-                .foregroundStyle(Palette.textPrimary)
+                .font(Typography.sans(15, weight: .medium))
                 .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)

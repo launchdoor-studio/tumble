@@ -94,11 +94,19 @@ struct PostcardPhoto: View {
         }
     }
 
+    /// The photo fills whatever window its frame gives it and is cropped to
+    /// it. It must never size that window itself: drawn bare, a tall camera
+    /// photo made the "square" window as tall as the photo, stretching the
+    /// card past its frame.
     @ViewBuilder private var sceneLayer: some View {
         if let image {
-            Image(uiImage: image)
-                .resizable()
-                .scaledToFill()
+            Color.clear
+                .overlay {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFill()
+                }
+                .clipped()
         } else {
             Color(hex: 0x2A3A49)
         }

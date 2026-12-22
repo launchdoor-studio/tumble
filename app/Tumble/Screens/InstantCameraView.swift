@@ -713,7 +713,7 @@ private struct EjectingPrint {
 
 /// The Library button's picture: two prints, one tipped behind the other.
 private struct LibraryStack: View {
-    private static let sample = UIImage(named: "sample-beach-run")
+    private static let sample = UIImage(named: "sample-rainy-crosswalk")
 
     var body: some View {
         ZStack(alignment: .topLeading) {

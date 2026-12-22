@@ -10,7 +10,9 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 APP_DIR="$ROOT/app"
 OUT="$ROOT/screenshots/3.2/raw"
 BUNDLE_ID="com.tumble.app"
-UDID="${1:-5DA47367-9799-42BB-BE15-472A4999A219}"
+# The "Tumble iPhone 17 Pro Max" Simulator (6.9", 1320 × 2868), found by name.
+UDID="${1:-$(xcrun simctl list devices available | sed -n 's/^ *Tumble iPhone 17 Pro Max (\([0-9A-F-]*\)).*/\1/p' | head -1)}"
+[ -n "$UDID" ] || { echo "Create the Simulator first: xcrun simctl create \"Tumble iPhone 17 Pro Max\" com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max" >&2; exit 1; }
 PHOTO_LIBRARY="$ROOT/mockups-appstore-v7/photo-library"
 
 xcrun simctl boot "$UDID" 2>/dev/null || true

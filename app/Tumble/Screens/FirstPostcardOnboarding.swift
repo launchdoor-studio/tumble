@@ -236,8 +236,8 @@ struct WelcomeOnboarding: View {
 }
 
 /// A print and the back of a postcard, tossed on the table.
-private struct WelcomeCards: View {
-    private static let photo = UIImage(named: "sample-beach-run")
+struct WelcomeCards: View {
+    private static let photo = UIImage(named: "sample-coastal-drive")
     private static let capturedAt = Date(timeIntervalSince1970: 1_781_000_000)
 
     var body: some View {
@@ -264,7 +264,7 @@ private struct WelcomeCards: View {
                             }
                         }
                         .clipped()
-                    Text("summer, again")
+                    Text("the long way home")
                         .font(Typography.scriptFixed(22))
                         .foregroundStyle(CameraBody.ink.opacity(0.8))
                         .padding(.vertical, 8)

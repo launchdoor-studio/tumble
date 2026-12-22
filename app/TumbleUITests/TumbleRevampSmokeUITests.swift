@@ -372,8 +372,18 @@ final class TumbleRevampSmokeUITests: XCTestCase {
         let shareSheet = app.otherElements["ActivityListView"].firstMatch
         let close = app.buttons["Close"].firstMatch
         XCTAssertTrue(shareSheet.waitForExistence(timeout: 10) || close.waitForExistence(timeout: 2), "Share sheet did not appear")
-        if close.exists { close.tap() } else { app.swipeDown() }
-        XCTAssertTrue(app.staticTexts["Finish"].waitForExistence(timeout: 5))
+        if close.exists {
+            close.tap()
+        } else {
+            // iOS 27's share sheet exposes no Close button to the test, and a
+            // swipe from mid-screen lands on its scrolling action list. Drag
+            // the sheet down from its top edge instead.
+            let top = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1))
+            top.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)))
+        }
+        let backToCamera = app.buttons["Back to camera"]
+        expectation(for: NSPredicate(format: "isHittable == true"), evaluatedWith: backToCamera)
+        waitForExpectations(timeout: 8)
 
         throwPrintAway(app)
     }
@@ -489,8 +499,8 @@ final class TumbleRevampSmokeUITests: XCTestCase {
             "-tumble.hasOnboarded", "YES", "-tumble.v3.1.hasIntroduced", "YES",
             "-tumble.v3.2.hasIntroducedCamera", "NO", "-clearDraft",
         ])
-        XCTAssertTrue(app.staticTexts["Tumble is a camera"].waitForExistence(timeout: 8))
-        XCTAssertTrue(app.staticTexts["Load any film from the shelf"].exists)
+        XCTAssertTrue(app.staticTexts["Tumble is an instant camera now."].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.staticTexts["Or pick a photo from your library."].exists)
         XCTAssertTrue(app.buttons["Open the camera"].isHittable)
         app.buttons["Open the camera"].tap()
     }

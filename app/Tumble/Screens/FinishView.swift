@@ -98,6 +98,8 @@ struct FinishView: View {
                 }
                 preview
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .contentShape(Rectangle())
+                    .onTapGesture { if typing { endTyping() } }
                     .layoutPriority(1)
                     .padding(.horizontal, EditorChromeMetrics.canvasHorizontalPadding)
                     .padding(.vertical, EditorChromeMetrics.canvasVerticalPadding)
@@ -239,8 +241,37 @@ struct FinishView: View {
         }
     }
 
+    /// True while the keyboard is up for the note or the back.
+    private var typing: Bool { noteFocused || backFieldFocused != nil }
+
+    private func endTyping() {
+        noteFocused = false
+        backFieldFocused = nil
+    }
+
+    /// While typing, the dock shows only the field being edited under this
+    /// bar, so the card stays visible above the keyboard. Done (or a tap on
+    /// the card) puts every control back.
+    private var typingBar: some View {
+        HStack {
+            Text(noteFocused ? "Note under the photo" : "Back of the postcard")
+                .font(Typography.captionEmphasized)
+                .foregroundStyle(Palette.textSecondary)
+            Spacer()
+            Button("Done", action: endTyping)
+                .font(Typography.headline)
+                .foregroundStyle(Palette.amber)
+                .frame(minWidth: EditorChromeMetrics.minimumHitTarget, minHeight: 36)
+                .accessibilityHint("Closes the keyboard")
+        }
+        .padding(.horizontal, 16)
+    }
+
     private var finishDock: some View {
         VStack(spacing: 10) {
+            if typing {
+                typingBar
+            } else {
             SegmentedPill(
                 options: [FinishFormat.photo, .postcard],
                 selection: format,
@@ -254,10 +285,11 @@ struct FinishView: View {
                 TumbleAnalytics.shared.capture(.finishFormatSelected(format: choice.rawValue))
             }
             .padding(.horizontal, 16)
+            }
 
             if format == .postcard, side == .front {
                 VStack(spacing: 10) {
-                    framePicker
+                    if !typing { framePicker }
                     noteField
                         .padding(.horizontal, 16)
                 }
@@ -267,8 +299,9 @@ struct FinishView: View {
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
 
-            actionBar
+            if !typing { actionBar }
         }
+        .animation(Motion.fade, value: typing)
         .padding(.top, 10)
         .background(Palette.surface.ignoresSafeArea(edges: .bottom))
         .overlay(alignment: .top) { Rectangle().fill(Palette.hairline).frame(height: 1) }
@@ -291,8 +324,12 @@ struct FinishView: View {
 
     private func frameTile(_ style: PostcardFrameStyle) -> some View {
         let selected = activeFrame == style
-        let width = EditorChromeMetrics.frameTileWidth
+        // Every tile is the same size; each card is scaled to fit inside it,
+        // so the tall Vintage card never pokes out over its label.
+        let tileWidth = EditorChromeMetrics.frameTileWidth
+        let tileHeight = tileWidth * 1.3
         let aspect = style.renderAspect(hasNote: false)
+        let width = min(tileWidth, tileHeight / aspect)
         return Button {
             guard !selected else { return }
             Haptics.selection()
@@ -315,7 +352,7 @@ struct FinishView: View {
                         .allowsHitTesting(false)
                     }
                 }
-                .frame(width: width + 16, height: width * 1.3 + 12)
+                .frame(width: tileWidth + 16, height: tileHeight + 12)
                 .overlay {
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
                         .stroke(selected ? Palette.amber : Palette.hairline, lineWidth: selected ? 2 : 1)
@@ -337,7 +374,7 @@ struct FinishView: View {
             TextField("Add a note", text: Binding(
                 get: { recipe.note },
                 set: { recipe.note = PostcardNote.clamp($0) }
-            ))
+            ), prompt: Text("Add a note under the photo").foregroundStyle(Palette.ink.opacity(0.45)))
             .font(Typography.script(20))
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .foregroundStyle(Palette.ink)
@@ -539,7 +576,9 @@ struct FinishView: View {
         .frame(width: width, height: width * aspect)
         .rotation3DEffect(.degrees(reduceMotion ? 0 : flipAngle), axis: (x: 0, y: 1, z: 0), perspective: 0.45)
         .contentShape(Rectangle())
-        .onTapGesture { turn(to: side == .front ? .back : .front) }
+        .onTapGesture {
+            if typing { endTyping() } else { turn(to: side == .front ? .back : .front) }
+        }
         .accessibilityAddTraits(.isButton)
         .accessibilityHint("Turns the postcard over")
     }
@@ -590,13 +629,13 @@ struct FinishView: View {
                 .padding(.horizontal, 16)
             placeRow
                 .padding(.horizontal, 16)
-            // While typing, the keyboard needs the room; the card stays visible.
-            if backFieldFocused == nil {
+            // While typing, the keyboard needs the room; the card stays
+            // visible, and Done in the bar above brings these back.
+            if !typing {
                 backStyleRow
                 backToggle
             }
         }
-        .animation(Motion.fade, value: backFieldFocused == nil)
     }
 
     private var backToggle: some View {

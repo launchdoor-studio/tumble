@@ -31,6 +31,14 @@ struct StudioView: View {
     @State private var previewWorker = StudioPreviewWorker()
     @State private var selectedPackID: String
     @State private var amountBeforeAdjusting: Double = 1
+    /// The two ends of the strength slider for the layer being adjusted: the
+    /// photo with that film at 0 and at 100. Strength is a straight blend
+    /// between them, so while the slider moves the canvas cross-fades these
+    /// instead of waiting on a full render for every step.
+    @State private var amountEnds: AmountEnds?
+    @State private var scrubbingAmount = false
+    /// What `preview` was rendered for.
+    @State private var previewRecipe: EditRecipe?
     @State private var previewStockID: String?
     @State private var previewIsStale = false
     @State private var cropBase: UIImage?
@@ -103,8 +111,19 @@ struct StudioView: View {
                 return
             }
             let filmsChanged = oldValue.stockID != value.stockID || oldValue.topStockID != value.topStockID
+            if scrubbingAmount, liveAmountImage != nil, !filmsChanged {
+                // The canvas cross-fades the slider's ends; the exact render
+                // runs once, when the slider is let go.
+                return
+            }
             schedulePreviewRender(value, debounce: filmsChanged ? .zero : .milliseconds(45))
             if selectedTool == .crop { Task { await renderCropBase() } }
+        }
+        .onChange(of: scrubbingAmount) { _, scrubbing in
+            if !scrubbing { schedulePreviewRender(recipe, debounce: .zero) }
+        }
+        .onChange(of: layer) { _, _ in
+            if adjustingAmount { Task { await renderAmountEnds() } }
         }
         .onChange(of: selectedTool) { _, tool in
             adjustingAmount = false
@@ -214,7 +233,13 @@ struct StudioView: View {
 
     private var resultCanvas: some View {
         ZStack {
-            if let image = shownImage {
+            if let live = liveAmountImage {
+                ZStack {
+                    Image(uiImage: live.low).resizable().scaledToFit()
+                    Image(uiImage: live.high).resizable().scaledToFit().opacity(live.amount)
+                }
+                .accessibilityLabel("Photo with \(filmDescription)")
+            } else if let image = shownImage {
                 Image(uiImage: image)
                     .resizable()
                     .scaledToFit()
@@ -364,18 +389,26 @@ struct StudioView: View {
         }
     }
 
+    /// Strength for the film being adjusted. Cancel and Done sit where
+    /// iOS puts them; the slider is full width with its value beside the
+    /// label, and four common strengths are one tap away.
     private var amountPanel: some View {
-        VStack(spacing: 10) {
-            HStack(spacing: 8) {
-                IconButton("xmark", accessibilityLabel: "Cancel film amount") {
+        VStack(spacing: 0) {
+            HStack(alignment: .center, spacing: 8) {
+                Button("Cancel") {
                     layerIntensityBinding.wrappedValue = amountBeforeAdjusting
                     adjustingAmount = false
                 }
-                Spacer(minLength: 0)
+                .font(Typography.body)
+                .foregroundStyle(Palette.textSecondary)
+                .frame(minWidth: EditorChromeMetrics.minimumHitTarget, minHeight: EditorChromeMetrics.minimumHitTarget, alignment: .leading)
+                .accessibilityLabel("Cancel film amount")
+
                 VStack(spacing: 2) {
                     HStack(spacing: 5) {
                         Text(layer == .top ? "\(layerStock.name) on top" : layerStock.name)
                             .font(Typography.headline)
+                            .lineLimit(1)
                         if !app.purchases.isUnlocked(layerStock) {
                             Image(systemName: "lock.fill")
                                 .font(.system(size: 11, weight: .bold))
@@ -389,22 +422,49 @@ struct StudioView: View {
                         .lineLimit(1)
                 }
                 .foregroundStyle(Palette.textPrimary)
-                Spacer(minLength: 0)
-                IconButton("checkmark", accessibilityLabel: "Done adjusting film amount") {
-                    adjustingAmount = false
+                .frame(maxWidth: .infinity)
+
+                Button("Done") { adjustingAmount = false }
+                    .font(Typography.headline)
+                    .foregroundStyle(Palette.amber)
+                    .frame(minWidth: EditorChromeMetrics.minimumHitTarget, minHeight: EditorChromeMetrics.minimumHitTarget, alignment: .trailing)
+                    .accessibilityLabel("Done adjusting film amount")
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
+
+            Spacer(minLength: 8)
+
+            VStack(spacing: 6) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text("Strength")
+                        .font(Typography.captionEmphasized)
+                        .foregroundStyle(Palette.textSecondary)
+                    Spacer()
+                    Text("\(Int((layerIntensity * 100).rounded()))")
+                        .font(.system(.title2, design: .rounded, weight: .semibold).monospacedDigit())
+                        .foregroundStyle(Palette.textPrimary)
+                        .contentTransition(.numericText())
+                        .accessibilityHidden(true)
+                }
+                CompactAmountSlider(value: layerIntensityBinding) { editing in
+                    scrubbingAmount = editing
                 }
             }
-            .padding(.horizontal, 8)
-
-            HStack(spacing: 14) {
-                CompactAmountSlider(value: layerIntensityBinding)
-                Text("\(Int((layerIntensity * 100).rounded()))")
-                    .font(.system(.title3, design: .rounded, weight: .semibold).monospacedDigit())
-                    .foregroundStyle(Palette.textPrimary)
-                    .frame(width: 48, alignment: .trailing)
-                    .accessibilityHidden(true)
-            }
             .padding(.horizontal, 20)
+
+            Spacer(minLength: 8)
+
+            HStack(spacing: 8) {
+                ForEach([25, 50, 75, 100], id: \.self) { stop in
+                    Chip(title: "\(stop)", selected: Int((layerIntensity * 100).rounded()) == stop) {
+                        Haptics.selection()
+                        layerIntensityBinding.wrappedValue = Double(stop) / 100
+                    }
+                    .accessibilityLabel("\(stop) percent")
+                }
+            }
+            .padding(.bottom, 10)
         }
         .frame(maxHeight: .infinity)
     }
@@ -450,6 +510,38 @@ struct StudioView: View {
         amountBeforeAdjusting = layerIntensity
         Haptics.selection()
         adjustingAmount = true
+        Task { await renderAmountEnds() }
+    }
+
+    /// Renders the slider's two ends for the current layer, unless they are
+    /// already rendered for this film, crop and other layer.
+    private func renderAmountEnds() async {
+        guard let data = sourceData else { return }
+        let key = AmountEnds.key(for: recipe, layer: layer)
+        guard amountEnds?.key != key else { return }
+        var low = recipe, high = recipe
+        if layer == .base {
+            low.intensity = 0
+            high.intensity = 1
+        } else {
+            low.topIntensity = 0
+            high.topIntensity = 1
+        }
+        let capturedAt = draft.capturedAt
+        guard let lowImage = await previewWorker.renderBase(data: data, recipe: low, capturedAt: capturedAt, maxDimension: 900),
+              let highImage = await previewWorker.renderBase(data: data, recipe: high, capturedAt: capturedAt, maxDimension: 900),
+              AmountEnds.key(for: recipe, layer: layer) == key
+        else { return }
+        amountEnds = AmountEnds(key: key, low: lowImage, high: highImage)
+    }
+
+    /// The cross-fade is exact for the top film, and for the base film when
+    /// nothing is on top; under a top film it is a close stand-in that the
+    /// full render replaces as soon as the slider is let go.
+    private var liveAmountImage: (low: UIImage, high: UIImage, amount: Double)? {
+        guard adjustingAmount, scrubbingAmount || previewRecipe != recipe, !showsOriginal, let amountEnds,
+              amountEnds.key == AmountEnds.key(for: recipe, layer: layer) else { return nil }
+        return (amountEnds.low, amountEnds.high, layerIntensity)
     }
 
     private func selectFilm(_ stock: FilmStock) {
@@ -673,6 +765,7 @@ struct StudioView: View {
         ) else { return }
         guard !Task.isCancelled, requestedRecipe == recipe else { return }
         preview = rendered.preview
+        previewRecipe = requestedRecipe
         previewStockID = Self.filmKey(requestedRecipe)
         if let original = rendered.original {
             originalPreview = original
@@ -701,8 +794,11 @@ struct StudioView: View {
 
 private struct CompactAmountSlider: View {
     @Binding var value: Double
+    /// Called with true when a drag starts and false when it ends.
+    var onEditingChanged: (Bool) -> Void = { _ in }
 
-    private let knobDiameter: CGFloat = 22
+    @State private var dragging = false
+    private let knobDiameter: CGFloat = 26
 
     var body: some View {
         GeometryReader { proxy in
@@ -712,24 +808,41 @@ private struct CompactAmountSlider: View {
             ZStack(alignment: .leading) {
                 Capsule()
                     .fill(Palette.cream.opacity(0.16))
-                    .frame(height: 4)
+                    .frame(height: 6)
+                // Quarter marks, so 25/50/75 can be found by eye.
+                ForEach([0.25, 0.5, 0.75], id: \.self) { mark in
+                    Capsule()
+                        .fill(Palette.cream.opacity(0.35))
+                        .frame(width: 2, height: 12)
+                        .offset(x: knobDiameter / 2 + travel * mark - 1)
+                }
                 Capsule()
                     .fill(Palette.amber)
-                    .frame(width: knobCenter, height: 4)
+                    .frame(width: knobCenter, height: 6)
                 Circle()
                     .fill(Palette.cream)
                     .frame(width: knobDiameter, height: knobDiameter)
+                    .scaleEffect(dragging ? 1.12 : 1)
                     .shadow(color: .black.opacity(0.3), radius: 3, y: 1)
                     .offset(x: knobCenter - (knobDiameter / 2))
+                    .animation(.easeOut(duration: 0.12), value: dragging)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .contentShape(Rectangle())
             .gesture(
                 DragGesture(minimumDistance: 0)
                     .onChanged { gesture in
+                        if !dragging {
+                            dragging = true
+                            onEditingChanged(true)
+                        }
                         let next = min(1, max(0, (gesture.location.x - knobDiameter / 2) / travel))
                         if (value < 1 && next >= 1) || (value > 0 && next <= 0) { Haptics.soft() }
                         value = next
+                    }
+                    .onEnded { _ in
+                        dragging = false
+                        onEditingChanged(false)
                     }
             )
         }
@@ -899,6 +1012,24 @@ private struct FilmUnder: Sendable {
     }
 }
 
+/// The strength slider's two ends, and what they were rendered for.
+private struct AmountEnds {
+    let key: EditRecipe
+    let low: UIImage
+    let high: UIImage
+
+    /// The recipe with the adjusted layer's strength zeroed: everything else
+    /// that changes the picture is part of the key.
+    static func key(for recipe: EditRecipe, layer: FilmLayer) -> EditRecipe {
+        var key = recipe
+        if layer == .base { key.intensity = 0 } else { key.topIntensity = 0 }
+        key.frameID = PostcardFrameStyle.none.rawValue
+        key.note = ""
+        key.back = PostcardBack()
+        return key
+    }
+}
+
 private struct StudioPreviewResult: @unchecked Sendable {
     let preview: UIImage?
     let original: UIImage?
@@ -908,13 +1039,13 @@ private struct StudioPreviewResult: @unchecked Sendable {
 /// detached GPU renders fighting each other. Cancelled queued requests exit
 /// before decoding or rendering; the newest request runs next.
 private actor StudioPreviewWorker {
-    func renderBase(data: Data, recipe: EditRecipe, capturedAt: Date) -> UIImage? {
+    func renderBase(data: Data, recipe: EditRecipe, capturedAt: Date, maxDimension: CGFloat = 1200) -> UIImage? {
         guard !Task.isCancelled else { return nil }
         return TumblePhotoFilter.renderEditedPreview(
             from: data,
             recipe: recipe,
             capturedAt: capturedAt,
-            maxDimension: 1200
+            maxDimension: maxDimension
         )
     }
 
