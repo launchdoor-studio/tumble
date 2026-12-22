@@ -5,24 +5,24 @@ import styles from "../(legal)/legal.module.css";
 const SUPPORT_EMAIL = "aftaab@aftaab.dev";
 
 export const metadata: Metadata = {
-  title: "Delete your Tumble account",
+  title: "Delete your Postie account",
   description:
-    "Delete a Tumble account and the Firebase and RevenueCat data associated with it.",
+    "Delete a Postie account and the Firebase and RevenueCat data associated with it.",
   alternates: { canonical: "/account-deletion" },
 };
 
 export default function AccountDeletionPage() {
   return (
     <main className={`${styles.wrap} max-w-3xl`}>
-      <Link href="/" className="text-sm text-post hover:underline">
-        &larr; Back to Tumble
+      <Link href="/" className="text-sm text-post-deep hover:underline">
+        &larr; Back to Postie
       </Link>
 
       <h1 className="mt-6 font-display text-4xl text-ink">
-        Delete your Tumble account
+        Delete your Postie account
       </h1>
       <p className="mt-4 leading-relaxed text-ink/80">
-        Tumble accounts are optional and are used to link eligible film
+        Postie accounts are optional and are used to link eligible film
         purchases across iOS and Android. You can delete your account inside the
         app or ask us to delete it for you.
       </p>
@@ -33,7 +33,7 @@ export default function AccountDeletionPage() {
             Delete it in the app
           </h2>
           <ol className="mt-3 list-decimal space-y-2 pl-6">
-            <li>Open Tumble and tap Settings on the camera screen.</li>
+            <li>Open Postie and tap Settings on the camera screen.</li>
             <li>Open Account &amp; linked purchases.</li>
             <li>Tap Delete account and confirm.</li>
             <li>
@@ -50,13 +50,13 @@ export default function AccountDeletionPage() {
           <p className="mt-3">
             Email{" "}
             <a
-              href={`mailto:${SUPPORT_EMAIL}?subject=Tumble%20account%20deletion`}
+              href={`mailto:${SUPPORT_EMAIL}?subject=Postie%20account%20deletion`}
               className="text-post hover:underline"
             >
               {SUPPORT_EMAIL}
             </a>{" "}
-            from the address associated with your Tumble sign-in and use the
-            subject “Tumble account deletion”. We may ask you to verify control
+            from the address associated with your Postie sign-in and use the
+            subject “Postie account deletion”. We may ask you to verify control
             of the linked Apple or Google account before deleting it.
           </p>
         </section>

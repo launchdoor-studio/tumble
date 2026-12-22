@@ -8,8 +8,13 @@ import { Stamp } from "./FilmEdge";
  */
 const ENTRIES = [
   {
-    tag: "v3.0",
+    tag: "v3.2",
     upcoming: true,
+    title: "Tumble is now Postie",
+    body: "An instant camera: load a film, shoot, and watch the print develop. Turn it into a postcard and write on the back, with a postmark and a stamp. A new name, a new icon and a new orange.",
+  },
+  {
+    tag: "v3.0",
     title: "Private film camera and Studio",
     body: "A camera-first workspace, imports, 21 film looks, crop and postcard tools, plus optional accounts that link purchases across iOS and Android.",
   },
@@ -42,15 +47,16 @@ export default function Releases() {
             On the App Store since July, now developing across platforms.
           </h2>
           <p className="mt-4 leading-relaxed text-ink/75">
-            Tumble is evolving into one native film camera and Studio for iPhone
-            and Android, while every photo continues to be processed locally.
+            Postie, called Tumble until version 3.2, is a native instant camera
+            for iPhone, with Android in the works. Every photo is still
+            processed on your device.
           </p>
 
           <a
             href={APP_STORE_URL}
             target="_blank"
             rel="noreferrer"
-            className="mt-7 inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.14em] text-post transition hover:text-ink"
+            className="mt-7 inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.14em] text-post-deep transition hover:text-ink"
           >
             Download on the App Store
             <span aria-hidden>&rarr;</span>

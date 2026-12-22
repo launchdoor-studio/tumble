@@ -1,15 +1,15 @@
 import Image from "next/image";
 
-/** The app icon as a rounded tile — the same mark people see on their home screen. */
 export default function BrandMark({ size = 32, className = "" }: { size?: number; className?: string }) {
   return (
     <Image
-      src="/logo.png"
+      src="/postie-stamp.webp"
       alt=""
       width={size}
       height={size}
+      unoptimized
       aria-hidden="true"
-      className={`shrink-0 rounded-[22.5%] shadow-[0_6px_16px_-8px_rgba(0,0,0,0.8)] ring-1 ring-ink/15 ${className}`}
+      className={`shrink-0 drop-shadow-[0_1px_1px_rgba(62,37,12,0.42)] ${className}`}
     />
   );
 }

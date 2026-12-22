@@ -4,7 +4,7 @@ import { Eyebrow, Postmark } from "./Bits";
 /**
  * v1.2's headline feature: a developed print can be mounted in one of four
  * postcard frames before it leaves the app. These previews are CSS ports of
- * `TumbleKit/Postcard/*` — same cream stock, same chin, same burnt-in date —
+ * `TumbleKit/Postcard/*` (the app is Postie; its code keeps the Tumble name) — same cream stock, same chin, same burnt-in date —
  * so what the site promises is what the export actually produces.
  *
  * Each frame sizes its type in `cqw`, mirroring the app's `width * 0.0xx`
@@ -49,7 +49,7 @@ function Photo({ src, alt, className = "" }: FrameProps & { className?: string }
   );
 }
 
-/** Classic Instant — the Tumble print itself: cream stock, thick chin. */
+/** Classic Instant — the Postie print itself: cream stock, thick chin. */
 function ClassicInstant({ src, alt }: FrameProps) {
   return (
     <div className="w-full min-w-0 [container-type:inline-size]">
@@ -173,7 +173,7 @@ const FRAMES = [
   {
     name: "Classic",
     full: "Classic Instant",
-    tagline: "The Tumble print, cream stock and all.",
+    tagline: "The Postie print, cream stock and all.",
     layout: "lg:col-span-3 lg:mt-16",
     render: <ClassicInstant src="/frames/mountain-lookout.jpg" alt="Three friends on the bonnet of a car at a mountain lookout at sunset, saved in the Classic Instant frame." />,
   },
@@ -212,9 +212,9 @@ export default function PostcardFrames() {
               <span className="block italic text-post">not scrolled past.</span>
             </h2>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted">
-              Pick one of four paper finishes, write a note in your own words, and
-              save a picture that looks kept rather than exported. Every postcard
-              style is free.
+              Pick one of four paper finishes and add a note under the photo. Then
+              turn it over for a message, a postmark and a stamp. Every frame, note
+              and stamp is free.
             </p>
           </div>
           <Postmark date="FREE" top="ALL STYLES" bottom="INCLUDED" className="hidden w-64 rotate-[-6deg] text-air/80 lg:block" />

@@ -4,17 +4,17 @@ import { Eyebrow } from "./Bits";
 /** The four collections as film cartons. Names match TumbleKit/Filter/FilmStock.swift. */
 const PACKS = [
   { name: "Core", count: 6, blurb: "Everyday colour", box: "bg-sun", ink: "text-ink", free: true, filter: "sepia(0.3) saturate(1.1)" },
-  { name: "Ninety-Six", count: 5, blurb: "Flash & date stamps", box: "bg-post", ink: "text-white", free: false, filter: "saturate(1.25) contrast(1.12) sepia(0.15)" },
+  { name: "Ninety-Six", count: 5, blurb: "Flash & date stamps", box: "bg-post", ink: "text-on-post", free: false, filter: "saturate(1.25) contrast(1.12) sepia(0.15)" },
   { name: "Darkroom", count: 5, blurb: "Black & white", box: "bg-ink", ink: "text-paper", free: false, filter: "grayscale(1) contrast(1.15)" },
   { name: "Long Summer", count: 5, blurb: "Leaks & golden hours", box: "bg-air", ink: "text-white", free: false, filter: "sepia(0.25) saturate(1.2) brightness(1.05)" },
 ];
 
-const FREE = ["6 film looks (Core)", "Import or capture", "Crop, rotate, intensity", "All 4 postcard finishes and notes", "The Drawer", "No watermark"];
-const COMPLETE = ["Everything in Free", "All 21 film looks", "Ninety-Six, Darkroom and Long Summer", "Restore any time"];
+const FREE = ["6 films (Core)", "The camera and your photo library", "Film on top, strength, crop", "All 4 postcard frames", "Notes, messages, postmarks and stamps", "Your Collection"];
+const COMPLETE = ["Everything in Free", "All 21 films", "Ninety-Six, Darkroom and Long Summer", "Restore any time"];
 
 function Check({ light = false }: { light?: boolean }) {
   return (
-    <svg viewBox="0 0 20 20" className={`mt-0.5 h-5 w-5 shrink-0 ${light ? "text-sun" : "text-post"}`} aria-hidden="true">
+    <svg viewBox="0 0 20 20" className={`mt-0.5 h-5 w-5 shrink-0 ${light ? "text-post" : "text-post-deep"}`} aria-hidden="true">
       <path d="m5 10.5 3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
@@ -81,7 +81,7 @@ export default function Pricing() {
 
           <article className="relative flex flex-col overflow-hidden rounded-[2rem] bg-ink p-8 text-paper sm:p-10">
             <div className="airmail absolute inset-x-0 top-0 h-2" aria-hidden />
-            <h3 className="font-mono text-[12px] uppercase tracking-[0.18em] text-sun">Tumble Complete</h3>
+            <h3 className="font-mono text-[12px] uppercase tracking-[0.18em] text-post">Postie Complete</h3>
             <div className="mt-4 flex items-end gap-3">
               <span className="font-display text-7xl leading-none">$4.99</span>
               <span className="pb-1.5 text-[15px] text-paper/60">one time</span>

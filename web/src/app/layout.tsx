@@ -38,18 +38,18 @@ const caveat = Caveat({
 
 const SITE_URL = "https://gettumbleapp.com";
 const DESCRIPTION =
-  "Tumble turns the photos you already love into film prints and postcards on your iPhone. 21 vintage film looks, four postcard finishes and handwritten notes, processed on your device. Free to start, pay once, no subscription.";
+  "Postie is an instant camera for iPhone that makes postcards. Load one of 21 vintage films, watch the print develop, then write on the back and add a postmark and a stamp. Processed on your device. Free to start, pay once, no subscription. Formerly Tumble.";
 
-const TITLE = "Tumble · Vintage film looks and postcards for iPhone";
+const TITLE = "Postie · Postcard & film camera for iPhone";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
     default: TITLE,
-    template: "%s · Tumble",
+    template: "%s · Postie",
   },
   description: DESCRIPTION,
-  applicationName: "Tumble",
+  applicationName: "Postie",
   keywords: [
     "film camera app",
     "film stocks",
@@ -61,12 +61,15 @@ export const metadata: Metadata = {
     "private camera",
     "film looks",
     "postcard frames",
-    "polaroid app",
+    "photo postcards",
+    "postcard maker",
+    "vintage camera",
+    "Postie",
     "Tumble",
   ],
-  authors: [{ name: "Tumble" }],
-  creator: "Tumble",
-  publisher: "Tumble",
+  authors: [{ name: "Postie" }],
+  creator: "Postie",
+  publisher: "Postie",
   category: "photography",
   alternates: { canonical: "/" },
   formatDetection: { telephone: false, email: false, address: false },
@@ -84,7 +87,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     url: SITE_URL,
-    siteName: "Tumble",
+    siteName: "Postie",
     locale: "en_US",
     title: TITLE,
     description: DESCRIPTION,
@@ -103,10 +106,11 @@ export const metadata: Metadata = {
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
-  name: "Tumble",
+  name: "Postie",
+  alternateName: "Tumble",
   applicationCategory: "PhotoApplication",
   operatingSystem: "iOS",
-  softwareVersion: "3.1.2",
+  softwareVersion: "3.2.0",
   description: DESCRIPTION,
   url: SITE_URL,
   downloadUrl: APP_STORE_URL,
@@ -117,7 +121,7 @@ const jsonLd = {
   },
   publisher: {
     "@type": "Organization",
-    name: "Tumble",
+    name: "Postie",
     url: SITE_URL,
   },
 };

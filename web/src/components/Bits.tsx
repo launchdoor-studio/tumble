@@ -2,7 +2,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import { APP_STORE_URL } from "@/lib/app-store";
 
-/** Small red mono label above a heading, like the typed line on a postmark. */
+/** Small orange mono label above a heading, like the typed line on a postmark. */
 export function Eyebrow({
   children,
   className = "",
@@ -12,7 +12,7 @@ export function Eyebrow({
   className?: string;
   tone?: "post" | "sun" | "air";
 }) {
-  const color = { post: "text-post", sun: "text-sun", air: "text-air" }[tone];
+  const color = { post: "text-post-deep", sun: "text-post", air: "text-air" }[tone];
   return (
     <span className={`inline-flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.2em] ${color} ${className}`}>
       <span aria-hidden className="h-px w-6 bg-current opacity-60" />
@@ -23,7 +23,7 @@ export function Eyebrow({
 
 /** A round postmark: date in the middle, wavy cancellation lines beside it. */
 export function Postmark({
-  top = "TUMBLE",
+  top = "POSTIE",
   date,
   bottom = "AIR MAIL",
   className = "",
@@ -91,7 +91,7 @@ export function Phone({
   );
 }
 
-/** A cream instant print, as the app renders it in the Drawer. */
+/** A cream instant print, as the app renders it in the Collection. */
 export function Print({
   src,
   alt,
@@ -147,7 +147,7 @@ export function AppStoreButton({ className = "", tone = "dark" }: { className?: 
       href={APP_STORE_URL}
       target="_blank"
       rel="noreferrer"
-      aria-label="Download Tumble on the App Store"
+      aria-label="Download Postie on the App Store"
       className={`group inline-flex h-14 items-center gap-3 rounded-2xl pr-6 pl-4 shadow-[0_18px_30px_-18px_rgba(0,0,0,0.6)] transition duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-post ${colors} ${className}`}
     >
       <AppleLogo className="h-7 w-7" />

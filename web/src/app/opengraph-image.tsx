@@ -1,11 +1,13 @@
+import { readFile } from "node:fs/promises";
 import { ImageResponse } from "next/og";
 
 // Branded link-sharing card (used by Open Graph + Twitter).
-export const alt = "Tumble · A film camera for iPhone";
+export const alt = "Postie · A postcard and film camera for iPhone";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-export default function OpengraphImage() {
+export default async function OpengraphImage() {
+  const logo = await readFile(`${process.cwd()}/public/logo.png`, "base64");
   return new ImageResponse(
     (
       <div
@@ -32,45 +34,13 @@ export default function OpengraphImage() {
             height: "560px",
             borderRadius: "9999px",
             background:
-              "radial-gradient(circle, rgba(223,171,104,0.42) 0%, rgba(223,171,104,0) 70%)",
+              "radial-gradient(circle, rgba(244,85,11,0.30) 0%, rgba(244,85,11,0) 70%)",
           }}
         />
 
         {/* wordmark row */}
         <div style={{ display: "flex", alignItems: "center", gap: "24px" }}>
-          <div
-            style={{
-              display: "flex",
-              width: "76px",
-              height: "76px",
-              borderRadius: "18px",
-              background: "linear-gradient(180deg, #2e4052 0%, #dfab68 100%)",
-              alignItems: "center",
-              justifyContent: "center",
-              transform: "rotate(-10deg)",
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                width: "40px",
-                height: "46px",
-                borderRadius: "6px",
-                background: "#f6efe2",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <div
-                style={{
-                  width: "26px",
-                  height: "22px",
-                  borderRadius: "4px",
-                  background: "#dfab68",
-                }}
-              />
-            </div>
-          </div>
+          <img src={`data:image/png;base64,${logo}`} width={76} height={76} alt="" />
           <div
             style={{
               fontSize: "40px",
@@ -80,7 +50,7 @@ export default function OpengraphImage() {
               color: "rgba(246,239,226,0.85)",
             }}
           >
-            Tumble
+            Postie
           </div>
         </div>
 
@@ -97,8 +67,8 @@ export default function OpengraphImage() {
               maxWidth: "900px",
             }}
           >
-            <div style={{ display: "flex" }}>One shot.</div>
-            <div style={{ display: "flex", color: "#dfab68" }}>Every film.</div>
+            <div style={{ display: "flex" }}>Your photos,</div>
+            <div style={{ display: "flex", color: "#f4550b" }}>as postcards.</div>
           </div>
           <div
             style={{
@@ -108,8 +78,8 @@ export default function OpengraphImage() {
               maxWidth: "860px",
             }}
           >
-            A private film camera and Studio. Capture or import, choose from 21
-            film looks, and finish every photo on-device.
+            An instant camera for iPhone. Load a film, watch the print develop,
+            then write on the back. 21 films, all processed on your phone.
           </div>
         </div>
 
@@ -120,7 +90,7 @@ export default function OpengraphImage() {
               width: "12px",
               height: "12px",
               borderRadius: "9999px",
-              background: "#dfab68",
+              background: "#f4550b",
             }}
           />
           <div

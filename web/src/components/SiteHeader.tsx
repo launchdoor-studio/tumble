@@ -6,14 +6,14 @@ export default function SiteHeader() {
     <header className="sticky top-0 z-50 border-b border-ink/8 bg-paper/80 backdrop-blur-xl">
       <div className="airmail h-1" aria-hidden />
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-5 sm:px-8">
-        <a href="/#top" className="group inline-flex items-center gap-2.5" aria-label="Tumble home">
-          <BrandMark size={34} className="transition duration-300 group-hover:-rotate-6" />
-          <span className="font-display text-[28px] leading-none tracking-[-0.01em] text-ink">Tumble</span>
+        <a href="/#top" className="group inline-flex items-center gap-2.5" aria-label="Postie home">
+          <BrandMark size={40} className="transition duration-300 group-hover:-rotate-6" />
+          <span className="font-display text-[28px] leading-none tracking-[-0.01em] text-ink">Postie</span>
         </a>
         <nav className="hidden items-center gap-9 text-[15px] font-medium text-ink/70 md:flex" aria-label="Primary navigation">
-          <a href="/#looks" className="transition hover:text-ink">Film looks</a>
+          <a href="/#features" className="transition hover:text-ink">How it works</a>
+          <a href="/#looks" className="transition hover:text-ink">Films</a>
           <a href="/#postcards" className="transition hover:text-ink">Postcards</a>
-          <a href="/#features" className="transition hover:text-ink">Features</a>
           <a href="/#pricing" className="transition hover:text-ink">Pricing</a>
         </nav>
         <a

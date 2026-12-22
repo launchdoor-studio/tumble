@@ -1,8 +1,9 @@
 @import "tailwindcss";
 
 /* ---- Brand tokens ------------------------------------------------------- */
-/* "Airmail": warm writing-paper background, near-black ink, and the red and
-   blue of an airmail envelope. The postcard is the product, so the site is
+/* "Airmail": warm writing-paper background, near-black ink, and the orange
+   and blue of an airmail envelope. Postie orange (#F4550B) is the app icon's
+   stamp and the app's accent. The postcard is the product, so the site is
    dressed like stationery rather than a dark camera UI. */
 @theme {
   --font-display: var(--font-display), ui-serif, Georgia, serif;
@@ -18,15 +19,16 @@
   --color-stock: #f4ecda; /* the cream print stock the app renders */
   --color-ink: #1d1b18;
   --color-muted: #6b645a;
-  --color-post: #c63d2f; /* postbox red */
-  --color-post-deep: #a5301f;
+  --color-post: #f4550b; /* Postie orange: fills, stripes, large type */
+  --color-post-deep: #b83d06; /* small orange text on paper (5:1) */
+  --color-on-post: #14100e; /* text on orange fills (5.5:1); white is only 3.4:1 */
   --color-air: #26498a; /* airmail blue */
   --color-sun: #e8b04a; /* the app's gold, used sparingly */
 
   /* Legacy names kept so older pages still resolve. */
   --color-cream: #f6f1e7;
-  --color-gold: #c63d2f;
-  --color-amber: #c63d2f;
+  --color-gold: #f4550b;
+  --color-amber: #f4550b;
 }
 
 /* ---- Base --------------------------------------------------------------- */

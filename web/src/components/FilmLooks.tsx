@@ -89,7 +89,7 @@ export default function FilmLooks() {
             <h2 className="mt-5 font-display text-[clamp(2.6rem,5vw,4.2rem)] leading-[0.98] tracking-[-0.02em]">
               One photo.
               <br />
-              <span className="italic text-sun">Every kind of film.</span>
+              <span className="italic text-post">Every kind of film.</span>
             </h2>
             <p className="mt-6 max-w-md text-[17px] leading-relaxed text-paper/65">
               Faded instant colour, direct-flash nights, darkroom black and white,
@@ -104,7 +104,7 @@ export default function FilmLooks() {
                   type="button"
                   onClick={() => choose(index)}
                   aria-pressed={active === index}
-                  className={`rounded-full px-4 py-2 text-[14px] font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sun ${
+                  className={`rounded-full px-4 py-2 text-[14px] font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-post ${
                     active === index
                       ? "bg-paper text-ink"
                       : "bg-white/8 text-paper/70 hover:bg-white/15 hover:text-paper"

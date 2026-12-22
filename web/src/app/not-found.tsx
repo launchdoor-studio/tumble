@@ -22,7 +22,7 @@ export default function NotFound() {
             className="inline-flex shrink-0 items-center gap-2.5 font-display text-lg text-ink transition hover:text-post focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-post focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
           >
             <BrandMark size={30} />
-            <span>Tumble<span className="text-post">.</span></span>
+            <span>Postie<span className="text-post">.</span></span>
           </Link>
           <div className="hidden sm:block">
             <Stamp frame="404">Void</Stamp>
@@ -41,16 +41,16 @@ export default function NotFound() {
           </h1>
           <p className="mt-5 w-full max-w-[18rem] text-[15px] leading-relaxed text-ink/75 sm:max-w-md sm:text-lg">
             That address isn&rsquo;t on this roll.
-            <br className="sm:hidden" /> Go back to Tumble, or get the camera
+            <br className="sm:hidden" /> Go back to Postie, or get the camera
             for iPhone.
           </p>
 
           <div className="mt-8 flex w-full max-w-[18rem] flex-col items-stretch gap-3 sm:mt-9 sm:max-w-md sm:flex-row sm:items-center sm:justify-center">
           <Link
             href="/"
-            className="inline-flex items-center justify-center rounded-full bg-post px-6 py-3 text-[15px] font-semibold text-white shadow-[0_16px_38px_-16px_rgba(198,61,47,0.85)] ring-1 ring-inset ring-ink/30 transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_22px_46px_-16px_rgba(198,61,47,0.95)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-post focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
+            className="inline-flex items-center justify-center rounded-full bg-post px-6 py-3 text-[15px] font-semibold text-on-post shadow-[0_16px_38px_-16px_rgba(244,85,11,0.85)] ring-1 ring-inset ring-ink/30 transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_22px_46px_-16px_rgba(244,85,11,0.95)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-post focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
           >
-            Back to Tumble
+            Back to Postie
           </Link>
           <a
             href={APP_STORE_URL}
@@ -76,7 +76,7 @@ export default function NotFound() {
       <footer className="pb-10">
         <Sprockets className="opacity-50" />
         <p className="mt-5 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-ink/35">
-          &copy; {new Date().getFullYear()} Tumble · 21 film looks
+          &copy; {new Date().getFullYear()} Postie · 21 film looks
         </p>
       </footer>
       </div>

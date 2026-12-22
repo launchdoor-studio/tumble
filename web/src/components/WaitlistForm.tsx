@@ -40,7 +40,7 @@ export default function WaitlistForm() {
       if (res.ok && data.ok) {
         setStatus("success");
         setMessage(
-          "You're on the update list. We'll email you occasional Tumble notes.",
+          "You're on the update list. We'll email you occasional Postie notes.",
         );
         setEmail("");
       } else {
@@ -62,7 +62,7 @@ export default function WaitlistForm() {
       >
         <p className="font-display text-xl text-ink">You&rsquo;re on the list.</p>
         <p className="mt-1 text-sm text-ink/70">
-          We&rsquo;ll email you occasional Tumble notes and app updates.
+          We&rsquo;ll email you occasional Postie notes and app updates.
         </p>
       </div>
     );
@@ -71,7 +71,7 @@ export default function WaitlistForm() {
   return (
     <form id="waitlist" onSubmit={handleSubmit} noValidate className="w-full">
       <label htmlFor="email" className="mb-3 block text-sm font-medium text-ink/85">
-        Get occasional Tumble notes and app updates.
+        Get occasional Postie notes and app updates.
       </label>
 
       {/* Honeypot: visually hidden, off the tab order. Bots fill it, humans don't. */}
@@ -108,7 +108,7 @@ export default function WaitlistForm() {
         <button
           type="submit"
           disabled={status === "submitting"}
-          className="min-w-[10.5rem] shrink-0 rounded-full bg-post px-6 py-3.5 text-center text-base font-semibold text-white shadow-[0_14px_32px_-18px_rgba(198,61,47,0.9)] transition-colors hover:bg-card focus:outline-none focus:ring-2 focus:ring-ink/80 focus:ring-offset-2 focus:ring-offset-paper disabled:cursor-wait disabled:opacity-80"
+          className="min-w-[10.5rem] shrink-0 rounded-full bg-post px-6 py-3.5 text-center text-base font-semibold text-on-post shadow-[0_14px_32px_-18px_rgba(244,85,11,0.9)] transition-colors hover:bg-card focus:outline-none focus:ring-2 focus:ring-ink/80 focus:ring-offset-2 focus:ring-offset-paper disabled:cursor-wait disabled:opacity-80"
         >
           {status === "submitting" ? "Joining…" : "Get updates"}
         </button>
@@ -123,7 +123,7 @@ export default function WaitlistForm() {
       >
         {status === "error"
           ? message
-          : "No spam. Just occasional release notes from Tumble."}
+          : "No spam. Just occasional release notes from Postie."}
       </p>
     </form>
   );

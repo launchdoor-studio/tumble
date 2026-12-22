@@ -12,9 +12,9 @@ export default function Home() {
     <main className="relative overflow-x-clip">
       <SiteHeader />
       <Hero />
+      <Features />
       <FilmLooks />
       <PostcardFrames />
-      <Features />
       <Pricing />
       <DownloadCta />
       <Footer />

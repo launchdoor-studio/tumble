@@ -7,7 +7,7 @@ export default function DownloadCta() {
     <section className="relative z-10 px-5 pt-10 pb-24 sm:px-8 md:pb-32">
       <div className="relative mx-auto max-w-6xl">
         {/* the envelope */}
-        <div className="relative overflow-hidden rounded-[2.25rem] bg-post p-2.5 shadow-[0_50px_90px_-50px_rgba(120,30,20,0.8)]">
+        <div className="relative overflow-hidden rounded-[2.25rem] bg-post p-2.5 shadow-[0_50px_90px_-50px_rgba(150,50,6,0.7)]">
           <div className="airmail absolute inset-0 opacity-90" aria-hidden />
           <div className="relative grid items-center gap-10 rounded-[1.8rem] bg-paper px-6 py-12 sm:px-12 md:grid-cols-[0.8fr_1.2fr_auto] md:py-14 lg:px-16">
             <div className="relative mx-auto hidden w-56 md:block">
@@ -27,7 +27,7 @@ export default function DownloadCta() {
                 <span className="block italic text-post">get this one.</span>
               </h2>
               <p className="mx-auto mt-5 max-w-md text-[17px] leading-relaxed text-muted md:mx-0">
-                Download Tumble free on the App Store and turn one of your favourite
+                Download Postie free on the App Store and turn one of your favourite
                 photos into a postcard today.
               </p>
               <div className="mt-8 flex justify-center md:justify-start">
@@ -40,7 +40,7 @@ export default function DownloadCta() {
               target="_blank"
               rel="noreferrer"
               className="relative mx-auto hidden flex-col items-center md:flex"
-              aria-label="Scan to download Tumble on the App Store"
+              aria-label="Scan to download Postie on the App Store"
             >
               <span className="mb-3 -rotate-6 font-script text-2xl text-air">scan me</span>
               <span className="stamp-edge block w-36 bg-card p-4">

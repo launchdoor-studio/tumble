@@ -7,24 +7,24 @@ const SUPPORT_EMAIL = "aftaab@aftaab.dev";
 export const metadata: Metadata = {
   title: "Support",
   description:
-    "Get help with Tumble, the private film camera and Studio for iPhone and Android.",
+    "Get help with Postie, the private film camera and Studio for iPhone and Android.",
   alternates: { canonical: "/support" },
 };
 
 export default function SupportPage() {
   return (
     <main className={`${styles.wrap} max-w-3xl`}>
-      <Link href="/" className="text-sm text-post hover:underline">
-        &larr; Back to Tumble
+      <Link href="/" className="text-sm text-post-deep hover:underline">
+        &larr; Back to Postie
       </Link>
 
       <section className="mt-8 grid gap-10 md:grid-cols-[1.1fr_0.9fr] md:items-center">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-post">
+          <p className="text-xs font-semibold uppercase tracking-widest text-post-deep">
             Support
           </p>
           <h1 className="mt-3 font-display text-5xl leading-tight text-ink">
-            Need a hand with Tumble?
+            Need a hand with Postie?
           </h1>
           <p className="mt-5 leading-relaxed text-ink/80">
             For account linking, purchase restores, privacy requests, beta
@@ -35,7 +35,7 @@ export default function SupportPage() {
             href={`mailto:${SUPPORT_EMAIL}`}
             className="group mt-8 flex max-w-sm items-center gap-4 rounded-2xl border border-ink/15 bg-ink/[0.06] p-2 pr-5 shadow-[0_18px_50px_-36px_rgba(0,0,0,0.9)] backdrop-blur-md transition hover:border-post/40 hover:bg-ink/[0.1]"
           >
-            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-post text-white shadow-[0_10px_24px_-14px_rgba(198,61,47,0.95)] transition group-hover:bg-card">
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-post text-on-post shadow-[0_10px_24px_-14px_rgba(244,85,11,0.95)] transition group-hover:bg-card">
               <MailIcon />
             </span>
             <span className="min-w-0 text-left">
@@ -54,7 +54,7 @@ export default function SupportPage() {
           <div className="absolute inset-x-4 top-8 h-64 rotate-[7deg] rounded-sm bg-stock shadow-md" />
           <div className="absolute inset-x-0 top-0 rounded-sm bg-card p-3 pb-12 text-ink shadow-2xl shadow-ink/35">
             <div className="aspect-square overflow-hidden rounded-[2px] bg-air">
-              <div className="h-full w-full bg-[linear-gradient(145deg,rgba(198,61,47,0.88),rgba(38,73,138,0.88)),radial-gradient(circle_at_35%_30%,rgba(246,239,226,0.95),rgba(246,239,226,0)_18%)]" />
+              <div className="h-full w-full bg-[linear-gradient(145deg,rgba(244,85,11,0.88),rgba(38,73,138,0.88)),radial-gradient(circle_at_35%_30%,rgba(246,239,226,0.95),rgba(246,239,226,0)_18%)]" />
             </div>
             <p className="mt-4 text-center font-display text-xl">
               Help is developing
@@ -79,7 +79,7 @@ export default function SupportPage() {
           </h2>
           <p className="mt-3 leading-relaxed">
             Send product feedback, bug notes, press questions, or review-copy
-            requests now that Tumble is live.
+            requests now that Postie is live.
           </p>
         </article>
       </section>
