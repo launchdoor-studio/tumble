@@ -41,7 +41,7 @@ public enum PostcardFrameStyle: String, CaseIterable, Identifiable, Sendable {
     public var tagline: String {
         switch self {
         case .none: return "Just the photo, original ratio."
-        case .classicInstant: return "The Tumble print, cream stock and all."
+        case .classicInstant: return "The Postie print, cream stock and all."
         case .vintagePostcard: return "Stamp box, postmark, and room to write."
         case .borderedFilm: return "Full-bleed with a burnt-in date stamp."
         case .deckledEdge: return "Torn paper edge, taped to the page."

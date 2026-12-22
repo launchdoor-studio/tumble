@@ -136,7 +136,7 @@ struct CollectionView: View {
                     .font(Typography.title)
                     .foregroundStyle(Palette.textPrimary)
                     .accessibilityAddTraits(.isHeader)
-                Text("Prints from earlier versions of Tumble")
+                Text("Prints from before Tumble became Postie")
                     .font(Typography.caption)
                     .foregroundStyle(Palette.textSecondary)
             }
@@ -330,7 +330,7 @@ struct FinishedPrintView: View {
         } message: {
             Text("Copies already saved to Photos stay there.")
         }
-        .alert("Tumble", isPresented: Binding(
+        .alert("Postie", isPresented: Binding(
             get: { message != nil },
             set: { if !$0 { message = nil } }
         )) { Button("OK") { message = nil } } message: { Text(message ?? "") }
@@ -413,7 +413,7 @@ struct FinishedPrintView: View {
             withAnimation(.easeOut(duration: 0.2)) { status = "Saved to Photos" }
         case .denied:
             TumbleAnalytics.shared.capture(.photoSaveFailed(reason: "permission_denied", format: format, photoCount: 1))
-            message = "Allow Tumble to add photos in Settings, then try again."
+            message = "Allow Postie to add photos in Settings, then try again."
         case .failed, .noDevelopedPhotos:
             TumbleAnalytics.shared.capture(.photoSaveFailed(reason: "library_error", format: format, photoCount: 1))
             message = "This print could not be saved. Try again."

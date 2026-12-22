@@ -44,7 +44,7 @@ private struct StyledButtonBody: View {
     var body: some View {
         configuration.label
             .font(Typography.headline)
-            .foregroundStyle(primary ? Palette.ink : Palette.textPrimary)
+            .foregroundStyle(primary ? Palette.onAmber : Palette.textPrimary)
             .padding(.horizontal, 16)
             .frame(maxWidth: fill ? .infinity : nil)
             .frame(height: height)

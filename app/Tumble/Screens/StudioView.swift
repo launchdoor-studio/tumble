@@ -413,7 +413,7 @@ struct StudioView: View {
                             Image(systemName: "lock.fill")
                                 .font(.system(size: 11, weight: .bold))
                                 .foregroundStyle(Palette.amber)
-                                .accessibilityLabel("Tumble Complete")
+                                .accessibilityLabel("Postie Complete")
                         }
                     }
                     Text(layerStock.blurb)
@@ -611,7 +611,7 @@ struct StudioView: View {
                 Button { switchLayer(to: .top) } label: {
                     Label("Film on top", systemImage: "plus")
                         .font(Typography.captionEmphasized)
-                        .foregroundStyle(layer == .top ? Palette.ink : Palette.textPrimary)
+                        .foregroundStyle(layer == .top ? Palette.onAmber : Palette.textPrimary)
                         .padding(.horizontal, 12)
                         .frame(height: 32)
                         .background(layer == .top ? Palette.amber : Palette.surfaceRaised, in: Capsule())
@@ -646,7 +646,7 @@ struct StudioView: View {
                     .font(Typography.captionEmphasized)
                     .lineLimit(1)
             }
-            .foregroundStyle(selected ? Palette.ink : Palette.textPrimary)
+            .foregroundStyle(selected ? Palette.onAmber : Palette.textPrimary)
             .padding(.horizontal, 12)
             .frame(height: 32)
             .background(selected ? Palette.amber : Palette.surfaceRaised, in: Capsule())
@@ -910,7 +910,7 @@ private struct FilmThumbnailCard: View {
                             Text("\(Int((amount * 100).rounded()))")
                                 .font(.system(size: 11, weight: .bold).monospacedDigit())
                         }
-                        .foregroundStyle(Palette.ink)
+                        .foregroundStyle(Palette.onAmber)
                         .padding(.horizontal, 6)
                         .frame(height: 20)
                         .background(Palette.amber, in: Capsule())
@@ -949,7 +949,7 @@ private struct FilmThumbnailCard: View {
                 image = UIImage(data: data)
             }
         }
-        .accessibilityLabel("\(stock.name). \(stock.blurb)\(premium ? ". Tumble Complete" : "")")
+        .accessibilityLabel("\(stock.name). \(stock.blurb)\(premium ? ". Postie Complete" : "")")
         .accessibilityHint(selected ? "Double tap to adjust the amount" : "")
         .accessibilityAddTraits(selected ? .isSelected : [])
     }

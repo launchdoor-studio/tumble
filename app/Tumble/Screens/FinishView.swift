@@ -201,7 +201,7 @@ struct FinishView: View {
                 }
             }
         }
-        .alert("Tumble", isPresented: Binding(
+        .alert("Postie", isPresented: Binding(
             get: { message != nil },
             set: { if !$0 { message = nil } }
         )) { Button("OK") { message = nil } } message: { Text(message ?? "") }
@@ -433,7 +433,7 @@ struct FinishView: View {
     private func actionLabel(_ action: FinishAction, title: String, icon: String, primary: Bool) -> some View {
         HStack(spacing: 7) {
             if busy && pendingAction == action {
-                ProgressView().tint(primary ? Palette.ink : Palette.cream)
+                ProgressView().tint(primary ? Palette.onAmber : Palette.cream)
             } else {
                 Image(systemName: icon).font(.system(size: 14, weight: .semibold))
             }
@@ -504,7 +504,7 @@ struct FinishView: View {
                 let reason = result == .denied ? "photos_permission" : "photos_write"
                 TumbleAnalytics.shared.capture(.exportFailed(reason: reason, format: formatName, action: action.rawValue))
                 message = result == .denied
-                    ? "Allow Tumble to add photos in Settings, then try again. Your draft is still safe."
+                    ? "Allow Postie to add photos in Settings, then try again. Your draft is still safe."
                     : "The finished image could not be saved. Your draft is still safe."
                 return
             }
@@ -734,7 +734,7 @@ struct FinishView: View {
                 } label: {
                     Label(recipe.back.hasDrawing ? "Edit drawing" : "Draw", systemImage: "scribble.variable")
                         .font(Typography.captionEmphasized)
-                        .foregroundStyle(Palette.ink)
+                        .foregroundStyle(Palette.onAmber)
                         .padding(.horizontal, 13)
                         .frame(height: EditorChromeMetrics.chipVisualHeight)
                         .background(Palette.amber, in: Capsule())

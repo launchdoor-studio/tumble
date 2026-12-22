@@ -116,7 +116,7 @@ final class AccountCoordinator {
             _ = try await Purchases.shared.syncPurchases()
             try await refreshRemoteEntitlements()
             await purchases?.refreshEntitlements()
-            message = "Purchases linked to your Tumble account."
+            message = "Purchases linked to your Postie account."
         } catch {
             present(error)
         }
@@ -225,7 +225,7 @@ final class AccountCoordinator {
         try await user.delete()
         if revenueCatConfigured { _ = try? await Purchases.shared.logOut() }
         applyRemote([])
-        message = "Your Tumble account was deleted. Store purchases remain restorable."
+        message = "Your Postie account was deleted. Store purchases remain restorable."
     }
 
     private func apply(user: User?) async {

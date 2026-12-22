@@ -31,7 +31,7 @@ struct AccountView: View {
                     .padding(20)
                 }
             }
-            .navigationTitle("Tumble account")
+            .navigationTitle("Postie account")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -41,7 +41,7 @@ struct AccountView: View {
             .toolbarBackground(Palette.blueDeep, for: .navigationBar)
             .toolbarColorScheme(.dark, for: .navigationBar)
         }
-        .confirmationDialog("Delete your Tumble account?", isPresented: $confirmDelete, titleVisibility: .visible) {
+        .confirmationDialog("Delete your Postie account?", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("Delete account", role: .destructive) {
                 if signedInProviders.contains(TumbleAuthProvider.apple.rawValue) {
                     showAppleDeletion = true
@@ -73,7 +73,7 @@ struct AccountView: View {
                 }
                 .frame(height: 78)
 
-                Text("Optional Tumble account")
+                Text("Optional Postie account")
                     .trackedLabel()
                     .foregroundStyle(Palette.amber)
                 Text("Keep your films with you")
@@ -142,7 +142,7 @@ struct AccountView: View {
                 Label(app.account.isLinkingPurchases ? "Linking…" : "Link existing purchases", systemImage: "arrow.triangle.2.circlepath")
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent).tint(Palette.gold).foregroundStyle(Palette.ink)
+            .buttonStyle(.borderedProminent).tint(Palette.gold).foregroundStyle(Palette.onAmber)
             .disabled(app.account.isLinkingPurchases)
 
             if !providers.contains(TumbleAuthProvider.apple.rawValue) {
@@ -178,7 +178,7 @@ struct AccountView: View {
                 Text("Your photos stay private")
                     .font(Typography.captionEmphasized)
                     .foregroundStyle(Palette.cream)
-                Text("Sign-in links purchase access only. Tumble never uploads photo pixels, filenames, drafts, crops, or notes.")
+                Text("Sign-in links purchase access only. Postie never uploads photo pixels, filenames, drafts, crops, or notes.")
                     .font(Typography.caption)
                     .foregroundStyle(Palette.textSecondary)
             }
@@ -203,7 +203,7 @@ struct AccountView: View {
             VStack(spacing: 18) {
                 Text("Confirm with Apple")
                     .font(Typography.heroTitle)
-                Text("Apple requires a fresh authorization before Tumble can revoke its token and delete your account.")
+                Text("Apple requires a fresh authorization before Postie can revoke its token and delete your account.")
                     .font(Typography.body)
                     .multilineTextAlignment(.center)
                     .foregroundStyle(Palette.cream.opacity(0.7))

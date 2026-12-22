@@ -98,8 +98,8 @@ targets:
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
-        INFOPLIST_KEY_NSCameraUsageDescription: "Tumble uses the camera when you choose to take a photo."
-        INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: "Tumble adds your finished edit to Photos only when you tap Save."
+        INFOPLIST_KEY_NSCameraUsageDescription: "Postie uses the camera when you choose to take a photo."
+        INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: "Postie adds your finished edit to Photos only when you tap Save."
         POSTHOG_PROJECT_TOKEN: ${POSTHOG_PROJECT_TOKEN}
         POSTHOG_HOST: ${POSTHOG_HOST}
         # RevenueCat SDK keys identify an app and are intentionally public in
@@ -139,6 +139,8 @@ targets:
     info:
       path: Tumble/Info.plist
       properties:
+        # The app is called Postie; the bundle ID and targets keep the Tumble name.
+        CFBundleDisplayName: Postie
         # No non-exempt encryption — skips the export-compliance prompt on every upload.
         ITSAppUsesNonExemptEncryption: false
         POSTHOG_PROJECT_TOKEN: $(POSTHOG_PROJECT_TOKEN)

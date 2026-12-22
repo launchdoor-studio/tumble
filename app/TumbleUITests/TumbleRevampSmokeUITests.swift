@@ -226,9 +226,9 @@ final class TumbleRevampSmokeUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Everyday"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["Everyday"].isSelected)
         let disposable = app.buttons["Disposable"]
-        XCTAssertEqual(disposable.value as? String, "Needs Tumble Complete")
+        XCTAssertEqual(disposable.value as? String, "Needs Postie Complete")
         disposable.tap()
-        XCTAssertTrue(app.staticTexts["Tumble Complete"].waitForExistence(timeout: 5), "A Complete film did not open the paywall")
+        XCTAssertTrue(app.staticTexts["Postie Complete"].waitForExistence(timeout: 5), "A Complete film did not open the paywall")
         app.buttons["Close"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Load a film"].waitForExistence(timeout: 5))
         app.buttons["Close"].firstMatch.tap()
@@ -378,8 +378,13 @@ final class TumbleRevampSmokeUITests: XCTestCase {
             // iOS 27's share sheet exposes no Close button to the test, and a
             // swipe from mid-screen lands on its scrolling action list. Drag
             // the sheet down from its top edge instead.
-            let top = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1))
-            top.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)))
+            // The sheet animates in, so a drag can land before it settles: retry.
+            let backToCamera = app.buttons["Back to camera"]
+            for _ in 0..<3 where !backToCamera.isHittable {
+                sleep(1)
+                let top = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1))
+                top.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)))
+            }
         }
         let backToCamera = app.buttons["Back to camera"]
         expectation(for: NSPredicate(format: "isHittable == true"), evaluatedWith: backToCamera)
@@ -393,12 +398,12 @@ final class TumbleRevampSmokeUITests: XCTestCase {
         let app = launch(["-skipOnboard", "-clearDraft", "-finishDemo", "-demoStock", "goldenHour"])
         XCTAssertTrue(app.buttons["Unlock to Save"].waitForExistence(timeout: 12))
         app.buttons["Share"].tap()
-        XCTAssertTrue(app.staticTexts["Tumble Complete"].waitForExistence(timeout: 5), "Share did not gate a premium film")
+        XCTAssertTrue(app.staticTexts["Postie Complete"].waitForExistence(timeout: 5), "Share did not gate a premium film")
         XCTAssertTrue(app.staticTexts["One-time purchase · No subscription"].exists)
         app.buttons["Close"].tap()
         XCTAssertTrue(app.buttons["Unlock to Save"].waitForExistence(timeout: 5))
         app.buttons["Unlock to Save"].tap()
-        XCTAssertTrue(app.staticTexts["Tumble Complete"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Postie Complete"].waitForExistence(timeout: 5))
         app.buttons["Close"].tap()
         XCTAssertTrue(app.staticTexts["Finish"].waitForExistence(timeout: 5))
     }
@@ -412,7 +417,7 @@ final class TumbleRevampSmokeUITests: XCTestCase {
         app.buttons["Settings"].tap()
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
 
-        let account = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Tumble account'")).firstMatch
+        let account = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Postie account'")).firstMatch
         XCTAssertTrue(account.exists)
         account.tap()
         XCTAssertTrue(app.staticTexts["Keep your films with you"].waitForExistence(timeout: 5))
@@ -422,7 +427,7 @@ final class TumbleRevampSmokeUITests: XCTestCase {
         let upgrade = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Unlock every film'")).firstMatch
         if upgrade.exists {
             upgrade.tap()
-            XCTAssertTrue(app.staticTexts["Tumble Complete"].waitForExistence(timeout: 5))
+            XCTAssertTrue(app.staticTexts["Postie Complete"].waitForExistence(timeout: 5))
             app.buttons["Close"].tap()
         }
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
@@ -499,7 +504,7 @@ final class TumbleRevampSmokeUITests: XCTestCase {
             "-tumble.hasOnboarded", "YES", "-tumble.v3.1.hasIntroduced", "YES",
             "-tumble.v3.2.hasIntroducedCamera", "NO", "-clearDraft",
         ])
-        XCTAssertTrue(app.staticTexts["Tumble is an instant camera now."].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.staticTexts["An instant camera for postcards."].waitForExistence(timeout: 8))
         XCTAssertTrue(app.staticTexts["Or pick a photo from your library."].exists)
         XCTAssertTrue(app.buttons["Open the camera"].isHittable)
         app.buttons["Open the camera"].tap()

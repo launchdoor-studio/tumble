@@ -315,7 +315,7 @@ struct PostcardSaveSheet: View {
                     Text(frameStyle == .none ? "Save Photo" : "Save Postcard")
                         .font(Typography.sans(14, weight: .bold))
                 }
-                .foregroundStyle(Palette.ink)
+                .foregroundStyle(Palette.onAmber)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 12)
                 .background(Palette.gold, in: Capsule())

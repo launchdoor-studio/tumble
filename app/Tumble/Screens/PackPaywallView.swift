@@ -108,7 +108,7 @@ struct PackPaywallView: View {
                     if busy { ProgressView().tint(Palette.ink) }
                     Text(busy ? "" : "Own it · \(priceLabel ?? "…")")
                         .font(Typography.sans(15, weight: .bold))
-                        .foregroundStyle(Palette.ink)
+                        .foregroundStyle(Palette.onAmber)
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 13)

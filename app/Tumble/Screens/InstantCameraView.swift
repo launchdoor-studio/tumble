@@ -167,7 +167,7 @@ struct InstantCameraView: View {
             }
             .preferredColorScheme(.light)
         }
-        .alert("Tumble", isPresented: Binding(
+        .alert("Postie", isPresented: Binding(
             get: { message != nil },
             set: { if !$0 { message = nil } }
         )) { Button("OK") { message = nil } } message: { Text(message ?? "") }
@@ -189,7 +189,7 @@ struct InstantCameraView: View {
                 // As wide as the flash and settings pair, so the wordmark stays centred.
                 .frame(width: 96, alignment: .leading)
             Spacer()
-            Text("Tumble")
+            Text("Postie")
                 .font(Typography.display(30, weight: .regular))
                 .italic()
                 .accessibilityAddTraits(.isHeader)
@@ -504,7 +504,7 @@ struct InstantCameraView: View {
             eject(EjectingPrint(draft: draft, image: image, caption: recipe.stock.name))
         } catch {
             TumbleAnalytics.shared.capture(.sourcePreparationFinished(source: source.rawValue, outcome: "failed", reason: "draft"))
-            message = "Tumble could not make a private draft. Nothing was saved."
+            message = "Postie could not make a private draft. Nothing was saved."
         }
     }
 

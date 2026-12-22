@@ -33,7 +33,7 @@ struct CompletePaywallView: View {
                             Text("One purchase · Yours forever")
                                 .trackedLabel()
                                 .foregroundStyle(Palette.amber)
-                            Text("Tumble Complete")
+                            Text("Postie Complete")
                                 .font(Typography.largeTitle)
                                 .foregroundStyle(Palette.textPrimary)
                                 .accessibilityAddTraits(.isHeader)
@@ -87,7 +87,7 @@ struct CompletePaywallView: View {
             Button { Task { await buy() } } label: {
                 Group {
                     if busy { ProgressView().tint(Palette.ink) }
-                    else if isComplete { Text("Tumble Complete is unlocked") }
+                    else if isComplete { Text("Postie Complete is unlocked") }
                     else { Text("Own every film · \(product?.displayPrice ?? "…")") }
                 }
             }
@@ -153,7 +153,7 @@ struct CompletePaywallView: View {
 
     private func restore() async {
         guard app.account.isSignedIn else {
-            message = "Sign in first so restored purchases can be linked to your Tumble account."
+            message = "Sign in first so restored purchases can be linked to your Postie account."
             showAccount = true
             return
         }

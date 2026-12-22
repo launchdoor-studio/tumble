@@ -30,7 +30,7 @@ struct TumbleSettingsView: View {
                         settingsSection("Account") {
                             Button { showAccount = true } label: {
                                 settingRow(
-                                    "Tumble account",
+                                    "Postie account",
                                     detail: app.account.isSignedIn ? "Signed in · purchases stay connected" : "Optional · only needed for purchases",
                                     icon: "person.crop.circle"
                                 )
@@ -80,7 +80,7 @@ struct TumbleSettingsView: View {
                             }
 
                             Link(destination: URL(string: "https://gettumbleapp.com/privacy")!) {
-                                settingRow("Privacy policy", detail: "Read how Tumble handles your data", icon: "lock.shield")
+                                settingRow("Privacy policy", detail: "Read how Postie handles your data", icon: "lock.shield")
                             }
                         }
 
@@ -94,12 +94,12 @@ struct TumbleSettingsView: View {
                                 }
                                 .buttonStyle(.plain)
                             }
-                            Link(destination: URL(string: "mailto:aftaab@aftaab.dev?subject=Tumble%203")!) {
+                            Link(destination: URL(string: "mailto:aftaab@aftaab.dev?subject=Postie")!) {
                                 settingRow("Contact support", detail: "Questions, feedback, or a problem", icon: "envelope")
                             }
                         }
 
-                        Text("Tumble \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "3.1")")
+                        Text("Postie \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "3.1")")
                             .font(Typography.caption)
                             .foregroundStyle(Palette.textTertiary)
                             .padding(.top, 8)
@@ -134,7 +134,7 @@ struct TumbleSettingsView: View {
             .frame(width: 48, height: 48)
 
             VStack(alignment: .leading, spacing: 3) {
-                Text("Tumble Complete")
+                Text("Postie Complete")
                     .trackedLabel()
                     .foregroundStyle(Palette.amber)
                 Text("Unlock every film")
@@ -147,7 +147,7 @@ struct TumbleSettingsView: View {
             Spacer(minLength: 8)
             Image(systemName: "chevron.right")
                 .font(.system(size: 13, weight: .bold))
-                .foregroundStyle(Palette.ink)
+                .foregroundStyle(Palette.onAmber)
                 .frame(width: 30, height: 30)
                 .background(Palette.amber, in: Circle())
         }

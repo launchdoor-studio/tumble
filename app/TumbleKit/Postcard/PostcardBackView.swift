@@ -343,7 +343,7 @@ public struct PostcardStampView: View {
             VStack {
                 denominationLabel(color: Color(hex: 0x1E2A34))
                 Spacer()
-                Text("TUMBLE")
+                Text("POSTIE")
                     .font(.system(size: inner * 0.11, weight: .bold, design: .monospaced))
                     .tracking(inner * 0.02)
                     .foregroundStyle(Color(hex: 0x1E2A34))

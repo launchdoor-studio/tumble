@@ -123,7 +123,7 @@ struct DevelopView: View {
     private var holdButton: some View {
         Text(holding ? "Developing…" : "Hold to develop")
             .font(Typography.sans(15, weight: .semibold))
-            .foregroundStyle(Palette.ink)
+            .foregroundStyle(Palette.onAmber)
             .padding(.horizontal, 22).padding(.vertical, 10)
             .background(Palette.amber, in: Capsule())
             .scaleEffect(holding ? 0.96 : 1)

@@ -74,7 +74,7 @@ struct FilmShelfView: View {
                 .foregroundStyle(CameraBody.completeTag)
                 .frame(width: 24)
             VStack(alignment: .leading, spacing: 3) {
-                Text("\(lockedCount) more films with Tumble Complete")
+                Text("\(lockedCount) more films with Postie Complete")
                     .font(Typography.sans(15, weight: .bold))
                 Text("They're on this shelf once your first postcard is done.")
                     .font(Typography.sans(13))
@@ -149,7 +149,7 @@ struct FilmShelfView: View {
                     .accessibilityLabel(stock.name)
                     .accessibilityValue([
                         stock.id == loadedStockID ? "Loaded" : nil,
-                        locked ? "Needs Tumble Complete" : nil,
+                        locked ? "Needs Postie Complete" : nil,
                     ].compactMap { $0 }.joined(separator: ", "))
                     .accessibilityAddTraits(stock.id == loadedStockID ? .isSelected : [])
                 }

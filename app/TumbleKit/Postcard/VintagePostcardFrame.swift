@@ -93,7 +93,7 @@ struct VintagePostcardFrame: View {
             .overlay(
                 Image(systemName: "camera.aperture")
                     .font(.system(size: width * 0.035, weight: .light))
-                    .foregroundStyle(Palette.amber.opacity(0.8))
+                    .foregroundStyle(Palette.printGold.opacity(0.8))
             )
     }
 

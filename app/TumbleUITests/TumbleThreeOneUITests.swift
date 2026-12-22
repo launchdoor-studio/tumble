@@ -57,8 +57,8 @@ final class TumbleThreeOneUITests: XCTestCase {
         // The shelf holds only free films here, so it never opens the paywall.
         app.buttons["camera.film"].tap()
         XCTAssertTrue(app.staticTexts["Load a film"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label ENDSWITH 'more films with Tumble Complete'")).firstMatch.waitForExistence(timeout: 3)
-            || app.otherElements.matching(NSPredicate(format: "label CONTAINS 'more films with Tumble Complete'")).firstMatch.exists)
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label ENDSWITH 'more films with Postie Complete'")).firstMatch.waitForExistence(timeout: 3)
+            || app.otherElements.matching(NSPredicate(format: "label CONTAINS 'more films with Postie Complete'")).firstMatch.exists)
         XCTAssertFalse(app.buttons["Golden Hour"].exists)
         app.buttons["Overcast"].tap()
         XCTAssertTrue(app.buttons["Overcast loaded"].waitForExistence(timeout: 5))
@@ -137,7 +137,7 @@ final class TumbleThreeOneUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Finish"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.buttons["Unlock to Save"].exists)
         app.buttons["Unlock to Save"].tap()
-        XCTAssertTrue(app.staticTexts["Tumble Complete"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Postie Complete"].waitForExistence(timeout: 5))
     }
 
     @MainActor

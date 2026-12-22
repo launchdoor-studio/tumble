@@ -1,7 +1,7 @@
 import SwiftUI
 import TumbleKit
 
-/// Shown once to people updating from an older Tumble. Built from the same
+/// Shown once to people updating from Tumble, which became Postie in 3.2. Built from the same
 /// pieces as the first-run welcome - the camera's cream body, the postcard
 /// pair and the ink button - so the update reads as the same app.
 struct TumbleChangedView: View {
@@ -11,7 +11,7 @@ struct TumbleChangedView: View {
         ZStack {
             CameraBody.shell.ignoresSafeArea()
             VStack(spacing: 0) {
-                Text("Tumble")
+                Text("Postie")
                     .font(Typography.display(30, weight: .regular))
                     .italic()
                     .padding(.top, 12)
@@ -20,12 +20,12 @@ struct TumbleChangedView: View {
                     .padding(.top, 14)
                     .accessibilityHidden(true)
                 VStack(spacing: 10) {
-                    Text("New in Tumble")
+                    Text("Tumble is now Postie")
                         .font(Typography.sans(13, weight: .bold))
                         .tracking(1.6)
                         .textCase(.uppercase)
                         .foregroundStyle(CameraBody.completeTag)
-                    Text("Tumble is an instant camera now.")
+                    Text("An instant camera for postcards.")
                         .font(Typography.display(32, weight: .regular))
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)

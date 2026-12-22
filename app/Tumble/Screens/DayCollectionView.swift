@@ -103,7 +103,7 @@ struct DayCollectionView: View {
                             Text(isSaving ? "Saving" : "Save day")
                                 .font(Typography.sans(13, weight: .bold))
                         }
-                        .foregroundStyle(Palette.ink)
+                        .foregroundStyle(Palette.onAmber)
                         .padding(.horizontal, 13)
                         .padding(.vertical, 9)
                         .background(Palette.gold, in: Capsule())

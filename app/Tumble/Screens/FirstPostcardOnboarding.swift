@@ -120,7 +120,7 @@ struct WelcomeOnboarding: View {
 
     private var welcome: some View {
         VStack(spacing: 0) {
-            Text("Tumble")
+            Text("Postie")
                 .font(Typography.display(30, weight: .regular))
                 .italic()
                 .padding(.top, 12)
@@ -362,12 +362,12 @@ struct FirstPostcardView: View {
                 .interactiveDismissDisabled()
                 .preferredColorScheme(.light)
         }
-        .alert("Tumble", isPresented: Binding(
+        .alert("Postie", isPresented: Binding(
             get: { message != nil },
             set: { if !$0 { message = nil } }
         )) {
             Button("Try again") { message = nil; Task { await save() } }
-            Button("Keep it in Tumble only") { message = nil; Task { await keepWithoutPhotos() } }
+            Button("Keep it in Postie only") { message = nil; Task { await keepWithoutPhotos() } }
         } message: { Text(message ?? "") }
     }
 
@@ -533,15 +533,15 @@ struct FirstPostcardView: View {
         TumbleAnalytics.shared.capture(.exportStarted(format: "postcard", action: "save", premium: false))
         guard let files = await rendered() else {
             TumbleAnalytics.shared.capture(.exportFailed(reason: "render", format: "postcard", action: "save"))
-            message = "Your postcard could not be rendered. Try again, or keep it in Tumble."
+            message = "Your postcard could not be rendered. Try again, or keep it in Postie."
             return
         }
         let result = await PhotoLibrarySaver.saveImagesData([files.front, files.back])
         guard case .saved = result else {
             TumbleAnalytics.shared.capture(.exportFailed(reason: result == .denied ? "photos_permission" : "photos_write", format: "postcard", action: "save"))
             message = result == .denied
-                ? "Tumble can't add to Photos. Allow it in Settings and try again, or keep the postcard in Tumble for now."
-                : "Your postcard could not be saved to Photos. Try again, or keep it in Tumble."
+                ? "Postie can't add to Photos. Allow it in Settings and try again, or keep the postcard in Postie for now."
+                : "Your postcard could not be saved to Photos. Try again, or keep it in Postie."
             return
         }
         TumbleAnalytics.shared.capture(.exportCompleted(format: "postcard", action: "save", frameStyle: frame.rawValue, sides: 2))
@@ -595,7 +595,7 @@ private struct AnalyticsConsentSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Help make Tumble better?")
+            Text("Help make Postie better?")
                 .font(Typography.display(28, weight: .regular))
                 .accessibilityAddTraits(.isHeader)
             Text("Share anonymous product events, crash diagnostics and masked session replays, such as which screens you reach and which films you load. Never your photos, notes or places.")

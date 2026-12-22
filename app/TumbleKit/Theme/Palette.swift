@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The "graincore" palette, ported verbatim from `web/src/app/globals.css`.
-/// Slate-blue base (#2E4052) with a warm gold glow (#DFAB68); texture comes
+/// Slate-blue base (#2E4052) with a Postie-orange accent (#F4550B); texture comes
 /// from film grain, never blur.
 public enum Palette {
     public static let blue = Color(hex: 0x2E4052)
@@ -12,8 +12,16 @@ public enum Palette {
     public static let creamDim = Color(hex: 0xE9DCC4)
     public static let ink = Color(hex: 0x1E2A34)
 
-    public static let amber = Color(hex: 0xDFAB68)
-    public static let gold = Color(hex: 0xDFAB68)
+    /// Postie orange, from the stamp on the app icon. The app's one accent:
+    /// primary buttons, selection and progress.
+    public static let amber = Color(hex: 0xF4550B)
+    public static let gold = amber
+    /// Text and icons drawn on `amber`. Near-black rather than `ink`, which
+    /// only reaches 4.3:1 on the orange; this reaches 5.5:1.
+    public static let onAmber = Color(hex: 0x14100E)
+    /// The earlier warm gold. Kept for print and postcard artwork, which
+    /// should not change colour with the app's accent.
+    public static let printGold = Color(hex: 0xDFAB68)
     public static let charcoalDeep = Color(hex: 0x202D39)
 
     /// The cream stock a developed print is mounted on.
